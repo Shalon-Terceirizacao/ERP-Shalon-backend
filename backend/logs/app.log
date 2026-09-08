@@ -1030,3 +1030,542 @@ DETAIL:  Failing row contains (null, 270467.35, 341499.18,  FORA DO ESTADO, SP, 
 2026-07-15 15:13:16 - trello_repository - INFO - Saving dashboard data id=None valor_liquido=117026.27 valor_bruto=147760.45 uf=CE
 2026-07-15 15:13:16 - erp.request - INFO - POST /api/v1/trello/sync 200 1427.52ms user=anonymous
 2026-07-15 15:13:16 - werkzeug - INFO - 127.0.0.1 - - [15/Jul/2026 15:13:16] "POST /api/v1/trello/sync HTTP/1.1" 200 -
+2026-07-22 09:07:40 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-07-22 09:07:40 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-07-22 09:09:34 - erp.request - INFO - GET /api/v1/clientes/ 200 7697.07ms user=anonymous
+2026-07-22 09:09:34 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 09:09:34] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 09:09:34 - erp.request - INFO - GET /api/v1/clientes/ 200 7690.46ms user=anonymous
+2026-07-22 09:09:34 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 09:09:34] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:03 - erp.request - INFO - GET /api/v1/clientes/ 200 978992.47ms user=anonymous
+2026-07-22 12:25:03 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:03] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:05 - erp.request - INFO - GET /api/v1/clientes/ 200 2018.42ms user=anonymous
+2026-07-22 12:25:05 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:05] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:06 - erp.request - INFO - GET /api/v1/clientes/ 200 953.29ms user=anonymous
+2026-07-22 12:25:06 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:06] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:07 - erp.request - INFO - GET /api/v1/clientes/ 200 1258.47ms user=anonymous
+2026-07-22 12:25:07 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:07] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:08 - erp.request - INFO - GET /api/v1/clientes/ 200 1241.39ms user=anonymous
+2026-07-22 12:25:08 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:08] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:09 - erp.request - INFO - GET /api/v1/clientes/ 200 1252.9ms user=anonymous
+2026-07-22 12:25:09 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:09] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:11 - erp.request - INFO - GET /api/v1/clientes/ 200 1196.0ms user=anonymous
+2026-07-22 12:25:11 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:11] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:12 - erp.request - INFO - GET /api/v1/clientes/ 200 927.4ms user=anonymous
+2026-07-22 12:25:12 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:12] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:13 - erp.request - INFO - GET /api/v1/clientes/ 200 1323.08ms user=anonymous
+2026-07-22 12:25:13 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:13] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:14 - erp.request - INFO - GET /api/v1/clientes/ 200 895.89ms user=anonymous
+2026-07-22 12:25:14 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:14] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:15 - erp.request - INFO - GET /api/v1/clientes/ 200 726.71ms user=anonymous
+2026-07-22 12:25:15 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:15] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:15 - erp.request - INFO - GET /api/v1/clientes/ 200 854.92ms user=anonymous
+2026-07-22 12:25:15 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:15] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:16 - erp.request - INFO - GET /api/v1/clientes/ 200 846.15ms user=anonymous
+2026-07-22 12:25:16 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:16] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:17 - erp.request - INFO - GET /api/v1/clientes/ 200 852.45ms user=anonymous
+2026-07-22 12:25:17 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:17] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:18 - erp.request - INFO - GET /api/v1/clientes/ 200 1055.05ms user=anonymous
+2026-07-22 12:25:18 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:18] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:25:19 - erp.request - INFO - GET /api/v1/clientes/ 200 1249.19ms user=anonymous
+2026-07-22 12:25:19 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:25:19] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 12:29:30 - erp.request - INFO - GET /api/v1/clientes/ 200 9517.51ms user=anonymous
+2026-07-22 12:29:30 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 12:29:30] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:07:30 - erp.request - INFO - GET /api/v1/clientes/ 200 945186.08ms user=anonymous
+2026-07-22 14:07:30 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:07:30] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:13:22 - erp.request - INFO - GET /api/v1/clientes/ 200 37800.71ms user=anonymous
+2026-07-22 14:13:22 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:13:22] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:13:29 - erp.request - INFO - GET /api/v1/clientes/ 200 23166.8ms user=anonymous
+2026-07-22 14:13:29 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:13:29] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:13:42 - erp.request - INFO - GET /api/v1/clientes/ 200 12968.43ms user=anonymous
+2026-07-22 14:13:42 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:13:42] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:13:48 - erp.request - INFO - GET /api/v1/clientes/ 200 6283.92ms user=anonymous
+2026-07-22 14:13:48 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:13:48] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:13:55 - erp.request - INFO - GET /api/v1/clientes/ 200 6985.91ms user=anonymous
+2026-07-22 14:13:55 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:13:55] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:13:56 - erp.request - INFO - GET /api/v1/clientes/ 200 947.19ms user=anonymous
+2026-07-22 14:13:56 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:13:56] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:13:57 - erp.request - INFO - GET /api/v1/clientes/ 200 936127.63ms user=anonymous
+2026-07-22 14:13:57 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:13:57] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:13:57 - erp.request - INFO - GET /api/v1/clientes/ 200 891.34ms user=anonymous
+2026-07-22 14:13:57 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:13:57] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:13:59 - erp.request - INFO - GET /api/v1/clientes/ 200 2072.4ms user=anonymous
+2026-07-22 14:13:59 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:13:59] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:13:59 - erp.request - INFO - GET /api/v1/clientes/ 200 2220.33ms user=anonymous
+2026-07-22 14:13:59 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:13:59] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:08 - erp.request - INFO - GET /api/v1/clientes/ 200 9474.16ms user=anonymous
+2026-07-22 14:14:08 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:08] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:10 - erp.request - INFO - GET /api/v1/clientes/ 200 10817.52ms user=anonymous
+2026-07-22 14:14:10 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:10] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:10 - erp.request - INFO - GET /api/v1/clientes/ 200 10969.5ms user=anonymous
+2026-07-22 14:14:10 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:10] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:11 - erp.request - INFO - GET /api/v1/clientes/ 200 2651.48ms user=anonymous
+2026-07-22 14:14:11 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:11] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:12 - erp.request - INFO - GET /api/v1/clientes/ 200 1670.72ms user=anonymous
+2026-07-22 14:14:12 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:12] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:17 - erp.request - INFO - GET /api/v1/clientes/ 200 6723.57ms user=anonymous
+2026-07-22 14:14:17 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:17] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:23 - erp.request - INFO - GET /api/v1/clientes/ 200 11985.37ms user=anonymous
+2026-07-22 14:14:23 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:23] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:23 - erp.request - INFO - GET /api/v1/clientes/ 200 24005.02ms user=anonymous
+2026-07-22 14:14:23 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:23] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:23 - erp.request - INFO - GET /api/v1/clientes/ 200 24012.98ms user=anonymous
+2026-07-22 14:14:23 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:23] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:23 - erp.request - INFO - GET /api/v1/clientes/ 200 11533.14ms user=anonymous
+2026-07-22 14:14:23 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:23] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:23 - erp.request - INFO - GET /api/v1/clientes/ 200 24035.62ms user=anonymous
+2026-07-22 14:14:23 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:23] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:25 - erp.request - INFO - GET /api/v1/clientes/ 200 8338.5ms user=anonymous
+2026-07-22 14:14:25 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:25] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:56 - erp.request - INFO - GET /api/v1/clientes/ 200 33353.8ms user=anonymous
+2026-07-22 14:14:56 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:56] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:57 - erp.request - INFO - GET /api/v1/clientes/ 200 33874.07ms user=anonymous
+2026-07-22 14:14:57 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:57] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:14:57 - erp.request - INFO - GET /api/v1/clientes/ 200 33870.1ms user=anonymous
+2026-07-22 14:14:57 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:14:57] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:15:05 - erp.request - INFO - GET /api/v1/clientes/ 200 42253.74ms user=anonymous
+2026-07-22 14:15:05 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:15:05] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:15:06 - erp.request - INFO - GET /api/v1/clientes/ 200 40574.74ms user=anonymous
+2026-07-22 14:15:06 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:15:06] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:15:07 - erp.request - INFO - GET /api/v1/clientes/ 200 10241.52ms user=anonymous
+2026-07-22 14:15:07 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:15:07] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:15:08 - erp.request - INFO - GET /api/v1/clientes/ 200 45462.67ms user=anonymous
+2026-07-22 14:15:08 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:15:08] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:02 - erp.request - INFO - GET /api/v1/clientes/ 200 1023840.41ms user=anonymous
+2026-07-22 14:45:02 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:02] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:07 - erp.request - INFO - GET /api/v1/clientes/ 200 5017.53ms user=anonymous
+2026-07-22 14:45:07 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:07] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:10 - erp.request - INFO - GET /api/v1/clientes/ 200 3011.76ms user=anonymous
+2026-07-22 14:45:10 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:10] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:12 - erp.request - INFO - GET /api/v1/clientes/ 200 1619.9ms user=anonymous
+2026-07-22 14:45:12 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:12] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:12 - erp.request - INFO - GET /api/v1/clientes/ 200 1703.64ms user=anonymous
+2026-07-22 14:45:12 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:12] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:26 - erp.request - INFO - GET /api/v1/clientes/ 200 14024.57ms user=anonymous
+2026-07-22 14:45:26 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:26] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:26 - erp.request - INFO - GET /api/v1/clientes/ 200 14047.26ms user=anonymous
+2026-07-22 14:45:26 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:26] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:27 - erp.request - INFO - GET /api/v1/clientes/ 200 15158.16ms user=anonymous
+2026-07-22 14:45:27 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:27] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:29 - erp.request - INFO - GET /api/v1/clientes/ 200 16822.52ms user=anonymous
+2026-07-22 14:45:29 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:29] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:29 - erp.request - INFO - GET /api/v1/clientes/ 200 17029.25ms user=anonymous
+2026-07-22 14:45:29 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:29] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:43 - erp.request - INFO - GET /api/v1/clientes/ 200 17283.92ms user=anonymous
+2026-07-22 14:45:43 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:43] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:43 - erp.request - INFO - GET /api/v1/clientes/ 200 17269.66ms user=anonymous
+2026-07-22 14:45:43 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:43] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:43 - erp.request - INFO - GET /api/v1/clientes/ 200 16188.65ms user=anonymous
+2026-07-22 14:45:43 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:43] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:51 - erp.request - INFO - GET /api/v1/clientes/ 200 22060.97ms user=anonymous
+2026-07-22 14:45:51 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:51] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:51 - erp.request - INFO - GET /api/v1/clientes/ 200 22366.46ms user=anonymous
+2026-07-22 14:45:51 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:51] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:45:51 - erp.request - INFO - GET /api/v1/clientes/ 200 39331.68ms user=anonymous
+2026-07-22 14:45:51 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:45:51] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:46:28 - erp.request - INFO - GET /api/v1/clientes/ 200 45042.1ms user=anonymous
+2026-07-22 14:46:28 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:46:28] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:46:30 - erp.request - INFO - GET /api/v1/clientes/ 200 47043.9ms user=anonymous
+2026-07-22 14:46:30 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:46:30] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:46:31 - erp.request - INFO - GET /api/v1/clientes/ 200 47312.81ms user=anonymous
+2026-07-22 14:46:31 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:46:31] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:47:03 - erp.request - INFO - GET /api/v1/clientes/ 200 72294.68ms user=anonymous
+2026-07-22 14:47:03 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:47:03] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:47:07 - erp.request - INFO - GET /api/v1/clientes/ 200 76186.41ms user=anonymous
+2026-07-22 14:47:07 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:47:07] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:47:08 - erp.request - INFO - GET /api/v1/clientes/ 200 77215.84ms user=anonymous
+2026-07-22 14:47:08 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:47:08] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 14:47:29 - erp.request - INFO - GET /api/v1/clientes/ 200 61011.73ms user=anonymous
+2026-07-22 14:47:29 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 14:47:29] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:21:48 - erp.request - INFO - GET /api/v1/clientes/ 200 1072860.64ms user=anonymous
+2026-07-22 15:21:48 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:21:48] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:23:33 - erp.request - INFO - GET /api/v1/clientes/ 200 988573.01ms user=anonymous
+2026-07-22 15:23:33 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:23:33] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:26:18 - erp.request - INFO - GET /api/v1/clientes/ 200 1030000.02ms user=anonymous
+2026-07-22 15:26:18 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:26:18] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:26:36 - erp.request - INFO - GET /api/v1/clientes/ 200 1036952.61ms user=anonymous
+2026-07-22 15:26:36 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:26:36] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:27:55 - erp.request - INFO - GET /api/v1/clientes/ 200 1017212.6ms user=anonymous
+2026-07-22 15:27:55 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:27:55] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:27:56 - erp.request - INFO - GET /api/v1/clientes/ 200 1350.32ms user=anonymous
+2026-07-22 15:27:56 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:27:56] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:06 - erp.request - INFO - GET /api/v1/clientes/ 200 9900.31ms user=anonymous
+2026-07-22 15:28:06 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:06] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:10 - erp.request - INFO - GET /api/v1/clientes/ 200 3682.48ms user=anonymous
+2026-07-22 15:28:10 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:10] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:11 - erp.request - INFO - GET /api/v1/clientes/ 200 918.84ms user=anonymous
+2026-07-22 15:28:11 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:11] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:12 - erp.request - INFO - GET /api/v1/clientes/ 200 1528.22ms user=anonymous
+2026-07-22 15:28:12 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:12] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:18 - erp.request - INFO - GET /api/v1/clientes/ 200 6018.67ms user=anonymous
+2026-07-22 15:28:18 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:18] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:20 - erp.request - INFO - GET /api/v1/clientes/ 200 1750.99ms user=anonymous
+2026-07-22 15:28:20 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:20] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:21 - erp.request - INFO - GET /api/v1/clientes/ 200 1063.38ms user=anonymous
+2026-07-22 15:28:21 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:21] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:31 - erp.request - INFO - GET /api/v1/clientes/ 200 10087.07ms user=anonymous
+2026-07-22 15:28:31 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:31] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:32 - erp.request - INFO - GET /api/v1/clientes/ 200 784.97ms user=anonymous
+2026-07-22 15:28:32 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:32] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:33 - erp.request - INFO - GET /api/v1/clientes/ 200 1087934.54ms user=anonymous
+2026-07-22 15:28:33 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:33] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:33 - erp.request - INFO - GET /api/v1/clientes/ 200 1221.39ms user=anonymous
+2026-07-22 15:28:33 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:33] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:34 - erp.request - INFO - GET /api/v1/clientes/ 200 932.39ms user=anonymous
+2026-07-22 15:28:34 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:34] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:35 - erp.request - INFO - GET /api/v1/clientes/ 200 748.81ms user=anonymous
+2026-07-22 15:28:35 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:35] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:36 - erp.request - INFO - GET /api/v1/clientes/ 200 1281.85ms user=anonymous
+2026-07-22 15:28:36 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:36] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:43 - erp.request - INFO - GET /api/v1/clientes/ 200 7050.26ms user=anonymous
+2026-07-22 15:28:43 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:43] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:46 - erp.request - INFO - GET /api/v1/clientes/ 200 2280.31ms user=anonymous
+2026-07-22 15:28:46 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:46] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:47 - erp.request - INFO - GET /api/v1/clientes/ 200 1511.69ms user=anonymous
+2026-07-22 15:28:47 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:47] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:28:51 - erp.request - INFO - GET /api/v1/clientes/ 200 3463.3ms user=anonymous
+2026-07-22 15:28:51 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:28:51] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:31:05 - erp.request - INFO - GET /api/v1/clientes/ 200 3085.52ms user=anonymous
+2026-07-22 15:31:05 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:31:05] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:32:18 - erp.request - INFO - GET /api/v1/clientes/ 200 2892.48ms user=anonymous
+2026-07-22 15:32:18 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:32:18] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:32:22 - erp.request - INFO - GET /api/v1/clientes/ 200 740.48ms user=anonymous
+2026-07-22 15:32:22 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:32:22] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:33:20 - erp.request - INFO - GET /api/v1/clientes/ 200 3604.5ms user=anonymous
+2026-07-22 15:33:20 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:33:20] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:33:22 - erp.request - INFO - GET /api/v1/clientes/ 200 1939.18ms user=anonymous
+2026-07-22 15:33:22 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:33:22] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:33:42 - erp.request - INFO - GET /api/v1/clientes/ 200 1305.36ms user=anonymous
+2026-07-22 15:33:42 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:33:42] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:34:34 - erp.request - INFO - GET /api/v1/clientes/ 200 904.76ms user=anonymous
+2026-07-22 15:34:34 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:34:34] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:35:36 - erp.request - INFO - GET /api/v1/clientes/ 200 907.57ms user=anonymous
+2026-07-22 15:35:36 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:35:36] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:35:56 - erp.request - INFO - GET /api/v1/clientes/ 200 1075.78ms user=anonymous
+2026-07-22 15:35:56 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:35:56] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:35:59 - erp.request - INFO - GET /api/v1/clientes/ 200 1086.81ms user=anonymous
+2026-07-22 15:35:59 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:35:59] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:36:00 - erp.request - INFO - GET /api/v1/clientes/ 200 1272.85ms user=anonymous
+2026-07-22 15:36:00 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:36:00] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:37:01 - erp.request - INFO - GET /api/v1/clientes/ 200 1292.62ms user=anonymous
+2026-07-22 15:37:01 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:37:01] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:37:04 - erp.request - INFO - GET /api/v1/clientes/ 200 1360.33ms user=anonymous
+2026-07-22 15:37:04 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:37:04] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:37:22 - erp.request - INFO - GET /api/v1/clientes/ 200 792.74ms user=anonymous
+2026-07-22 15:37:22 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:37:22] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:37:28 - erp.request - INFO - GET /api/v1/clientes/ 200 3120.56ms user=anonymous
+2026-07-22 15:37:28 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:37:28] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:37:29 - erp.request - INFO - GET /api/v1/clientes/ 200 1100.76ms user=anonymous
+2026-07-22 15:37:29 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:37:29] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:38:06 - erp.request - INFO - GET /api/v1/clientes/ 200 1051.97ms user=anonymous
+2026-07-22 15:38:06 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:38:06] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:38:45 - erp.request - INFO - GET /api/v1/clientes/ 200 1103.66ms user=anonymous
+2026-07-22 15:38:45 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:38:45] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:39:47 - erp.request - INFO - GET /api/v1/clientes/ 200 726.32ms user=anonymous
+2026-07-22 15:39:47 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:39:47] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:39:57 - erp.request - INFO - GET /api/v1/clientes/ 200 717.28ms user=anonymous
+2026-07-22 15:39:57 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:39:57] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:40:02 - erp.request - INFO - GET /api/v1/clientes/ 200 1787.99ms user=anonymous
+2026-07-22 15:40:02 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:40:02] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:40:12 - erp.request - INFO - GET /api/v1/clientes/ 200 1049.52ms user=anonymous
+2026-07-22 15:40:12 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:40:12] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:42:16 - erp.request - INFO - GET /api/v1/clientes/ 200 1346.66ms user=anonymous
+2026-07-22 15:42:16 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:42:16] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:42:17 - erp.request - INFO - GET /api/v1/clientes/ 200 1202.26ms user=anonymous
+2026-07-22 15:42:17 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:42:17] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:43:29 - erp.request - INFO - GET /api/v1/clientes/ 200 5467.04ms user=anonymous
+2026-07-22 15:43:29 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:43:29] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:43:40 - erp.request - INFO - GET /api/v1/clientes/ 200 1261.15ms user=anonymous
+2026-07-22 15:43:40 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:43:40] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:43:53 - erp.request - INFO - GET /api/v1/clientes/ 200 989.87ms user=anonymous
+2026-07-22 15:43:53 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:43:53] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:44:07 - erp.request - INFO - GET /api/v1/clientes/ 200 748.89ms user=anonymous
+2026-07-22 15:44:07 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:44:07] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:44:39 - erp.request - INFO - GET /api/v1/clientes/ 200 3189.0ms user=anonymous
+2026-07-22 15:44:39 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:44:39] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:45:01 - erp.request - INFO - GET /api/v1/clientes/ 200 1307.87ms user=anonymous
+2026-07-22 15:45:01 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:45:01] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:45:32 - erp.request - INFO - GET /api/v1/clientes/ 200 709.06ms user=anonymous
+2026-07-22 15:45:32 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:45:32] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:45:41 - erp.request - INFO - GET /api/v1/clientes/ 200 914.34ms user=anonymous
+2026-07-22 15:45:41 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:45:41] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:45:53 - erp.request - INFO - GET /api/v1/clientes/ 200 727.75ms user=anonymous
+2026-07-22 15:45:53 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:45:53] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:45:58 - erp.request - INFO - GET /api/v1/clientes/ 200 718.98ms user=anonymous
+2026-07-22 15:45:58 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:45:58] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:46:03 - erp.request - INFO - GET /api/v1/clientes/ 200 1298.36ms user=anonymous
+2026-07-22 15:46:03 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:46:03] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:46:05 - erp.request - INFO - GET /api/v1/clientes/ 200 770.98ms user=anonymous
+2026-07-22 15:46:05 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:46:05] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:46:35 - erp.request - INFO - GET /api/v1/clientes/ 200 715.57ms user=anonymous
+2026-07-22 15:46:35 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:46:35] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:47:16 - erp.request - INFO - GET /api/v1/clientes/ 200 1161.7ms user=anonymous
+2026-07-22 15:47:16 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:47:16] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:47:49 - erp.request - INFO - GET /api/v1/clientes/ 200 1200.09ms user=anonymous
+2026-07-22 15:47:49 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:47:49] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:48:01 - erp.request - INFO - GET /api/v1/clientes/ 200 1353.28ms user=anonymous
+2026-07-22 15:48:01 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:48:01] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:48:04 - erp.request - INFO - GET /api/v1/clientes/ 200 1191.15ms user=anonymous
+2026-07-22 15:48:04 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:48:04] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:48:20 - erp.request - INFO - GET /api/v1/clientes/ 200 987.77ms user=anonymous
+2026-07-22 15:48:20 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:48:20] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:49:47 - erp.request - INFO - GET /api/v1/clientes/ 200 779.2ms user=anonymous
+2026-07-22 15:49:47 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:49:47] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:50:28 - erp.request - INFO - GET /api/v1/clientes/ 200 2043.18ms user=anonymous
+2026-07-22 15:50:28 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:50:28] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 15:50:55 - erp.request - INFO - GET /api/v1/clientes/ 200 1658.54ms user=anonymous
+2026-07-22 15:50:55 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 15:50:55] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:13:58 - erp.request - INFO - GET /api/v1/clientes/ 200 948743.01ms user=anonymous
+2026-07-22 16:13:58 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:13:58] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:05 - erp.request - INFO - GET /api/v1/clientes/ 200 7197.31ms user=anonymous
+2026-07-22 16:14:05 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:05] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:08 - erp.request - INFO - GET /api/v1/clientes/ 200 3082.81ms user=anonymous
+2026-07-22 16:14:08 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:08] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:11 - erp.request - INFO - GET /api/v1/clientes/ 200 3006.74ms user=anonymous
+2026-07-22 16:14:11 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:11] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:17 - erp.request - INFO - GET /api/v1/clientes/ 200 6207.52ms user=anonymous
+2026-07-22 16:14:17 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:17] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:19 - erp.request - INFO - GET /api/v1/clientes/ 200 1732.78ms user=anonymous
+2026-07-22 16:14:19 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:19] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:21 - erp.request - INFO - GET /api/v1/clientes/ 200 2286.02ms user=anonymous
+2026-07-22 16:14:21 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:21] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:23 - erp.request - INFO - GET /api/v1/clientes/ 200 1214.72ms user=anonymous
+2026-07-22 16:14:23 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:23] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:26 - erp.request - INFO - GET /api/v1/clientes/ 200 3145.64ms user=anonymous
+2026-07-22 16:14:26 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:26] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:29 - erp.request - INFO - GET /api/v1/clientes/ 200 2980.89ms user=anonymous
+2026-07-22 16:14:29 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:29] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:30 - erp.request - INFO - GET /api/v1/clientes/ 200 786.25ms user=anonymous
+2026-07-22 16:14:30 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:30] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:30 - erp.request - INFO - GET /api/v1/clientes/ 200 750.99ms user=anonymous
+2026-07-22 16:14:30 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:30] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:31 - erp.request - INFO - GET /api/v1/clientes/ 200 1032.91ms user=anonymous
+2026-07-22 16:14:31 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:31] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:32 - erp.request - INFO - GET /api/v1/clientes/ 200 762.29ms user=anonymous
+2026-07-22 16:14:32 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:32] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:33 - erp.request - INFO - GET /api/v1/clientes/ 200 1222.16ms user=anonymous
+2026-07-22 16:14:33 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:33] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:37 - erp.request - INFO - GET /api/v1/clientes/ 200 3673.4ms user=anonymous
+2026-07-22 16:14:37 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:37] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:39 - erp.request - INFO - GET /api/v1/clientes/ 200 2045.38ms user=anonymous
+2026-07-22 16:14:39 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:39] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:41 - erp.request - INFO - GET /api/v1/clientes/ 200 2264.29ms user=anonymous
+2026-07-22 16:14:41 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:41] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:14:44 - erp.request - INFO - GET /api/v1/clientes/ 200 2435.41ms user=anonymous
+2026-07-22 16:14:44 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:14:44] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:16:03 - erp.request - INFO - GET /api/v1/clientes/ 200 2892.62ms user=anonymous
+2026-07-22 16:16:03 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:16:03] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:16:52 - erp.request - INFO - GET /api/v1/clientes/ 200 4991.99ms user=anonymous
+2026-07-22 16:16:52 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:16:52] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:17:47 - erp.request - INFO - GET /api/v1/clientes/ 200 741.9ms user=anonymous
+2026-07-22 16:17:47 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:17:47] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:17:48 - erp.request - INFO - GET /api/v1/clientes/ 200 770.61ms user=anonymous
+2026-07-22 16:17:48 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:17:48] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:18:25 - erp.request - INFO - GET /api/v1/clientes/ 200 1158.99ms user=anonymous
+2026-07-22 16:18:25 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:18:25] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:18:42 - erp.request - INFO - GET /api/v1/clientes/ 200 847.1ms user=anonymous
+2026-07-22 16:18:42 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:18:42] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:18:54 - erp.request - INFO - GET /api/v1/clientes/ 200 840.9ms user=anonymous
+2026-07-22 16:18:54 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:18:54] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:19:08 - erp.request - INFO - GET /api/v1/clientes/ 200 6731.33ms user=anonymous
+2026-07-22 16:19:08 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:19:08] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:19:18 - erp.request - INFO - GET /api/v1/clientes/ 200 4360.56ms user=anonymous
+2026-07-22 16:19:18 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:19:18] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:20:55 - erp.request - INFO - GET /api/v1/clientes/ 200 5094.43ms user=anonymous
+2026-07-22 16:20:55 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:20:55] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:21:01 - erp.request - INFO - GET /api/v1/clientes/ 200 1279.23ms user=anonymous
+2026-07-22 16:21:01 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:21:01] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:21:13 - erp.request - INFO - GET /api/v1/clientes/ 200 1262.75ms user=anonymous
+2026-07-22 16:21:13 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:21:13] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:21:30 - erp.request - INFO - GET /api/v1/clientes/ 200 4054.62ms user=anonymous
+2026-07-22 16:21:30 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:21:30] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:21:59 - erp.request - INFO - GET /api/v1/clientes/ 200 1891.67ms user=anonymous
+2026-07-22 16:21:59 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:21:59] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:22:29 - erp.request - INFO - GET /api/v1/clientes/ 200 6789.0ms user=anonymous
+2026-07-22 16:22:29 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:22:29] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:22:43 - erp.request - INFO - GET /api/v1/clientes/ 200 3205.64ms user=anonymous
+2026-07-22 16:22:43 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:22:43] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:22:49 - erp.request - INFO - GET /api/v1/clientes/ 200 5893.02ms user=anonymous
+2026-07-22 16:22:49 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:22:49] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:22:58 - erp.request - INFO - GET /api/v1/clientes/ 200 3054.94ms user=anonymous
+2026-07-22 16:22:58 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:22:58] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:23:07 - erp.request - INFO - GET /api/v1/clientes/ 200 3033.2ms user=anonymous
+2026-07-22 16:23:07 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:23:07] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:25:08 - erp.request - INFO - GET /api/v1/clientes/ 200 25154.91ms user=anonymous
+2026-07-22 16:25:08 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:25:08] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:26:04 - erp.request - INFO - GET /api/v1/clientes/ 200 55984.63ms user=anonymous
+2026-07-22 16:26:04 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:26:04] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:26:22 - erp.request - INFO - GET /api/v1/clientes/ 200 17645.7ms user=anonymous
+2026-07-22 16:26:22 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:26:22] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:26:41 - erp.request - INFO - GET /api/v1/clientes/ 200 18888.31ms user=anonymous
+2026-07-22 16:26:41 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:26:41] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:26:55 - erp.request - INFO - GET /api/v1/clientes/ 200 14003.4ms user=anonymous
+2026-07-22 16:26:55 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:26:55] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:27:00 - erp.request - INFO - GET /api/v1/clientes/ 200 4994.98ms user=anonymous
+2026-07-22 16:27:00 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:27:00] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:27:09 - erp.request - INFO - GET /api/v1/clientes/ 200 9399.46ms user=anonymous
+2026-07-22 16:27:09 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:27:09] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:29:32 - erp.request - INFO - GET /api/v1/clientes/ 200 908.19ms user=anonymous
+2026-07-22 16:29:32 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:29:32] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:29:33 - erp.request - INFO - GET /api/v1/clientes/ 200 783.71ms user=anonymous
+2026-07-22 16:29:33 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:29:33] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:30:07 - erp.request - INFO - GET /api/v1/clientes/ 200 2000.61ms user=anonymous
+2026-07-22 16:30:07 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:30:07] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:30:47 - erp.request - INFO - GET /api/v1/clientes/ 200 1122.58ms user=anonymous
+2026-07-22 16:30:47 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:30:47] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:30:54 - erp.request - INFO - GET /api/v1/clientes/ 200 4550.54ms user=anonymous
+2026-07-22 16:30:54 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:30:54] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:32:59 - erp.request - INFO - GET /api/v1/clientes/ 200 833.95ms user=anonymous
+2026-07-22 16:32:59 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:32:59] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:33:04 - erp.request - INFO - GET /api/v1/clientes/ 200 749.68ms user=anonymous
+2026-07-22 16:33:04 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:33:04] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:33:24 - erp.request - INFO - GET /api/v1/clientes/ 200 743.34ms user=anonymous
+2026-07-22 16:33:24 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:33:24] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:34:03 - erp.request - INFO - GET /api/v1/clientes/ 200 775.54ms user=anonymous
+2026-07-22 16:34:03 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:34:03] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:34:23 - erp.request - INFO - GET /api/v1/clientes/ 200 2068.91ms user=anonymous
+2026-07-22 16:34:23 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:34:23] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:36:31 - erp.request - INFO - GET /api/v1/clientes/ 200 1329.94ms user=anonymous
+2026-07-22 16:36:31 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:36:31] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:37:37 - erp.request - INFO - GET /api/v1/clientes/ 200 869.99ms user=anonymous
+2026-07-22 16:37:37 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:37:37] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:39:41 - erp.request - INFO - GET /api/v1/clientes/ 200 13196.61ms user=anonymous
+2026-07-22 16:39:41 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:39:41] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:40:24 - erp.request - INFO - GET /api/v1/clientes/ 200 7182.62ms user=anonymous
+2026-07-22 16:40:24 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:40:24] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:41:16 - erp.request - INFO - GET /api/v1/clientes/ 200 743.65ms user=anonymous
+2026-07-22 16:41:16 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:41:16] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:41:20 - erp.request - INFO - GET /api/v1/clientes/ 200 1199.23ms user=anonymous
+2026-07-22 16:41:20 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:41:20] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:41:49 - erp.request - INFO - GET /api/v1/clientes/ 200 723.86ms user=anonymous
+2026-07-22 16:41:49 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:41:49] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:42:47 - erp.request - INFO - GET /api/v1/clientes/ 200 728.33ms user=anonymous
+2026-07-22 16:42:47 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:42:47] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:43:36 - erp.request - INFO - GET /api/v1/clientes/ 200 10949.98ms user=anonymous
+2026-07-22 16:43:36 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:43:36] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:46:18 - erp.request - INFO - GET /api/v1/clientes/ 200 5754.39ms user=anonymous
+2026-07-22 16:46:18 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:46:18] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:47:04 - erp.request - INFO - GET /api/v1/clientes/ 200 14570.35ms user=anonymous
+2026-07-22 16:47:04 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:47:04] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:47:12 - erp.request - INFO - GET /api/v1/clientes/ 200 7919.12ms user=anonymous
+2026-07-22 16:47:12 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:47:12] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-22 16:50:31 - erp.request - INFO - GET /api/v1/clientes/ 200 2280.16ms user=anonymous
+2026-07-22 16:50:31 - werkzeug - INFO - 127.0.0.1 - - [22/Jul/2026 16:50:31] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 09:52:42 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-07-24 09:52:42 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-07-24 10:05:10 - erp.request - INFO - GET /api/v1/clientes/ 200 4933.25ms user=anonymous
+2026-07-24 10:05:10 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 10:05:10] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 10:05:11 - erp.request - INFO - GET /api/v1/clientes/ 200 904.83ms user=anonymous
+2026-07-24 10:05:11 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 10:05:11] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 14:03:50 - erp.request - INFO - GET /api/v1/clientes/ 404 10799327.4ms user=anonymous
+2026-07-24 14:03:50 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 14:03:50] "[33mGET /api/v1/clientes/ HTTP/1.1[0m" 404 -
+2026-07-24 14:43:10 - erp.request - INFO - GET /api/v1/clientes/ 200 2025.3ms user=anonymous
+2026-07-24 14:43:10 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 14:43:10] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 14:43:10 - erp.request - INFO - GET /api/v1/clientes/ 200 646.17ms user=anonymous
+2026-07-24 14:43:10 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 14:43:10] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 15:35:59 - erp.request - INFO - GET /api/v1/clientes/ 200 1636.55ms user=anonymous
+2026-07-24 15:35:59 - erp.request - INFO - GET /api/v1/clientes/ 200 1639.93ms user=anonymous
+2026-07-24 15:35:59 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 15:35:59] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 15:35:59 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 15:35:59] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 15:43:16 - erp.request - INFO - GET /api/v1/clientes/ 200 938043.87ms user=anonymous
+2026-07-24 15:43:16 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 15:43:16] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:18:47 - erp.request - INFO - GET /api/v1/clientes/ 200 1750.0ms user=anonymous
+2026-07-24 16:18:47 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:18:47] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:18:49 - erp.request - INFO - GET /api/v1/clientes/ 200 1719.04ms user=anonymous
+2026-07-24 16:18:49 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:18:49] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:40:16 - erp.request - INFO - GET /api/v1/clientes/ 200 1043837.38ms user=anonymous
+2026-07-24 16:40:16 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:40:16] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:40:18 - erp.request - INFO - GET /api/v1/clientes/ 200 1855.56ms user=anonymous
+2026-07-24 16:40:18 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:40:18] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:40:20 - erp.request - INFO - GET /api/v1/clientes/ 200 1702.93ms user=anonymous
+2026-07-24 16:40:20 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:40:20] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:40:20 - erp.request - INFO - GET /api/v1/clientes/ 200 901.84ms user=anonymous
+2026-07-24 16:40:20 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:40:20] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:40:21 - erp.request - INFO - GET /api/v1/clientes/ 200 764.01ms user=anonymous
+2026-07-24 16:40:21 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:40:21] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:40:22 - erp.request - INFO - GET /api/v1/clientes/ 200 882.66ms user=anonymous
+2026-07-24 16:40:22 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:40:22] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:40:23 - erp.request - INFO - GET /api/v1/clientes/ 200 815.14ms user=anonymous
+2026-07-24 16:40:23 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:40:23] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:40:24 - erp.request - INFO - GET /api/v1/clientes/ 200 825.12ms user=anonymous
+2026-07-24 16:40:24 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:40:24] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:40:25 - erp.request - INFO - GET /api/v1/clientes/ 200 942.24ms user=anonymous
+2026-07-24 16:40:25 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:40:25] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:40:26 - erp.request - INFO - GET /api/v1/clientes/ 200 987.11ms user=anonymous
+2026-07-24 16:40:26 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:40:26] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:40:27 - erp.request - INFO - GET /api/v1/clientes/ 200 954.12ms user=anonymous
+2026-07-24 16:40:27 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:40:27] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:40:34 - erp.request - INFO - GET /api/v1/clientes/ 200 725.4ms user=anonymous
+2026-07-24 16:40:34 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:40:34] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:41:45 - erp.request - INFO - GET /api/v1/clientes/ 200 805.71ms user=anonymous
+2026-07-24 16:41:45 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:41:45] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-24 16:42:04 - erp.request - INFO - GET /api/v1/clientes/ 200 884.51ms user=anonymous
+2026-07-24 16:42:04 - werkzeug - INFO - 127.0.0.1 - - [24/Jul/2026 16:42:04] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-27 09:45:44 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-07-27 09:45:44 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-07-27 16:19:56 - erp.request - INFO - GET /api/v1/clientes/ 200 3406.61ms user=anonymous
+2026-07-27 16:19:56 - werkzeug - INFO - 127.0.0.1 - - [27/Jul/2026 16:19:56] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-27 16:19:57 - erp.request - INFO - GET /api/v1/clientes/ 200 632.63ms user=anonymous
+2026-07-27 16:19:57 - werkzeug - INFO - 127.0.0.1 - - [27/Jul/2026 16:19:57] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-30 08:26:50 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-07-30 08:26:50 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-07-30 08:34:40 - erp.request - INFO - GET /api/v1/clientes/ 200 3148.11ms user=anonymous
+2026-07-30 08:34:40 - werkzeug - INFO - 127.0.0.1 - - [30/Jul/2026 08:34:40] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-30 08:34:41 - erp.request - INFO - GET /api/v1/clientes/ 200 1029.23ms user=anonymous
+2026-07-30 08:34:41 - werkzeug - INFO - 127.0.0.1 - - [30/Jul/2026 08:34:41] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-30 09:10:42 - erp.request - INFO - OPTIONS /api/v1/contratos/contrato 200 0.7ms user=anonymous
+2026-07-30 09:10:42 - werkzeug - INFO - 127.0.0.1 - - [30/Jul/2026 09:10:42] "OPTIONS /api/v1/contratos/contrato HTTP/1.1" 200 -
+2026-07-30 09:10:42 - erp.request - INFO - POST /api/v1/contratos/contrato 400 0.22ms user=anonymous
+2026-07-30 09:10:42 - werkzeug - INFO - 127.0.0.1 - - [30/Jul/2026 09:10:42] "[31m[1mPOST /api/v1/contratos/contrato HTTP/1.1[0m" 400 -
+2026-07-30 09:15:08 - erp.request - INFO - GET /api/v1/clientes/ 200 992624.4ms user=anonymous
+2026-07-30 09:15:08 - werkzeug - INFO - 127.0.0.1 - - [30/Jul/2026 09:15:08] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-07-30 09:15:09 - erp.request - INFO - GET /api/v1/clientes/ 200 686.64ms user=anonymous
+2026-07-30 09:15:09 - werkzeug - INFO - 127.0.0.1 - - [30/Jul/2026 09:15:09] "GET /api/v1/clientes/ HTTP/1.1" 200 -
+2026-08-21 14:32:49 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-08-21 14:32:49 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-08-21 15:09:14 - erp.request - INFO - GET / 404 0.73ms user=anonymous
+2026-08-21 15:09:14 - werkzeug - INFO - 127.0.0.1 - - [21/Aug/2026 15:09:14] "[33mGET / HTTP/1.1[0m" 404 -
+2026-08-21 15:09:14 - erp.request - INFO - GET /favicon.ico 404 0.23ms user=anonymous
+2026-08-21 15:09:14 - werkzeug - INFO - 127.0.0.1 - - [21/Aug/2026 15:09:14] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-08-21 15:12:51 - erp.request - INFO - POST /api/v1/users/login 400 2867.66ms user=anonymous
+2026-08-21 15:12:51 - werkzeug - INFO - 127.0.0.1 - - [21/Aug/2026 15:12:51] "[31m[1mPOST /api/v1/users/login HTTP/1.1[0m" 400 -
+2026-09-04 11:16:46 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-09-04 11:16:46 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-09-04 11:28:19 - erp.request - INFO - GET /api/v1/rh 404 2.84ms user=anonymous
+2026-09-04 11:28:19 - werkzeug - INFO - 127.0.0.1 - - [04/Sep/2026 11:28:19] "[33mGET /api/v1/rh HTTP/1.1[0m" 404 -
+2026-09-04 11:48:12 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-09-04 11:48:12 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-09-04 11:48:33 - contracheques_repository - ERROR - Error occurred while fetching contra cheques: type object 'contracheques' has no attribute 'colaborador_id'
+2026-09-04 11:48:33 - erp.request - ERROR - Unhandled exception: type object 'contracheques' has no attribute 'colaborador_id'
+Traceback (most recent call last):
+  File "/home/ti-shalon/Documentos/ERP-Shalon-backend/backend/ven/lib/python3.12/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ti-shalon/Documentos/ERP-Shalon-backend/backend/ven/lib/python3.12/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ti-shalon/Documentos/ERP-Shalon-backend/backend/modules/rh/routes.py", line 23, in get_contra_cheque_by_colaborador_e_vigencia
+    return(rh_service.get_contra_cheque_by_colaborador_e_vigencia_service(colaborador_id, vigencia_mes, vigencia_ano))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ti-shalon/Documentos/ERP-Shalon-backend/backend/modules/rh/service.py", line 14, in get_contra_cheque_by_colaborador_e_vigencia_service
+    return get_contra_cheque_by_colaborador_e_vigencia_repo(colaborador_id, vigencia_mes, vigencia_ano)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ti-shalon/Documentos/ERP-Shalon-backend/backend/modules/rh/repository.py", line 21, in get_contra_cheque_by_colaborador_e_vigencia_repo
+    contracheques.colaborador_id == colaborador_id,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: type object 'contracheques' has no attribute 'colaborador_id'. Did you mean: 'colaboradores_id'?
+2026-09-04 11:48:33 - erp.request - INFO - GET /api/v1/rh/contracheque/1/4/2026 500 37.99ms user=anonymous
+2026-09-04 11:48:33 - werkzeug - INFO - 127.0.0.1 - - [04/Sep/2026 11:48:33] "[35m[1mGET /api/v1/rh/contracheque/1/4/2026 HTTP/1.1[0m" 500 -
+2026-09-04 16:28:01 - erp.request - INFO - GET /api/v1/rh/listarcontracheques/1/ 404 1.25ms user=anonymous
+2026-09-04 16:28:01 - werkzeug - INFO - 127.0.0.1 - - [04/Sep/2026 16:28:01] "[33mGET /api/v1/rh/listarcontracheques/1/ HTTP/1.1[0m" 404 -
+2026-09-04 16:28:17 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-09-04 16:28:17 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-09-04 16:28:20 - erp.request - INFO - GET /api/v1/rh/listarcontracheques/1/ 404 1.74ms user=anonymous
+2026-09-04 16:28:20 - werkzeug - INFO - 127.0.0.1 - - [04/Sep/2026 16:28:20] "[33mGET /api/v1/rh/listarcontracheques/1/ HTTP/1.1[0m" 404 -
