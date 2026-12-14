@@ -15,10 +15,8 @@
 #   chamando `erp-shalon`, então `systemctl status erp-shalon` segue valendo.
 #
 # LOGS
-#   journalctl -u erp-shalon -f
-#   O gunicorn escreve acesso e erro na saída padrão (accesslog/errorlog = "-")
-#   e o systemd recolhe tudo no journal. O arquivo logs/app.log continua sendo
-#   escrito pela aplicação, e não é versionado.
+#   journalctl -u erp-shalon -f        # gunicorn: acesso e erro
+#   tail -f /var/log/erp-shalon/app.log   # logger da aplicação
 #
 # CONEXÕES COM O BANCO
 #   (pool_size 4 + overflow 2) x 3 workers = 18 conexões deste processo.
@@ -50,12 +48,18 @@ Environment=PYTHONUNBUFFERED=1
 # As credenciais vêm do .env, lido pelo systemd. Não há segredo nesta unit.
 EnvironmentFile=/root/projetos/backend/backend/.env
 
-# `logs/` é ignorado pelo git, então não existe num clone novo — e o
-# ReadWritePaths lá embaixo exige que o caminho EXISTA, senão o systemd falha ao
-# montar o sandbox e o serviço morre com status 226 antes de chamar o gunicorn.
-# O `+` faz este comando rodar fora do sandbox, que é o único jeito de criar o
-# diretório sob um ProtectHome=read-only.
-ExecStartPre=+/bin/mkdir -p /root/projetos/backend/backend/logs
+# O diretório de log é criado e tornado gravável pelo PRÓPRIO systemd, antes de
+# montar o sandbox. É o que resolve o status 226: a versão anterior apontava
+# ReadWritePaths= para `logs/` dentro do projeto, que o .gitignore ignora e que
+# portanto não existe num clone novo — e ReadWritePaths= exige que o caminho já
+# exista. Criá-lo num ExecStartPre com prefixo `+` NÃO resolve: o man promete
+# que o `+` dispensa o namespacing, mas no systemd 255 o próprio mkdir morre
+# com 226.
+LogsDirectory=erp-shalon
+
+# Depois do EnvironmentFile de propósito: o caminho do log pertence à unit e tem
+# de casar com o LogsDirectory acima. Quem lê a variável é core/logger.py.
+Environment=LOG_FILE_PATH=/var/log/erp-shalon/app.log
 
 # Chama o gunicorn do venv direto: não precisa de shell nem de `activate`.
 # Confira o nome da pasta do venv antes de subir — errar isso dá status 203.
@@ -72,13 +76,12 @@ TimeoutStopSec=130
 Restart=always
 RestartSec=5
 
-# Endurecimento: a API não precisa de nada fora do próprio diretório.
+# Endurecimento: a API não precisa escrever em nada além do log, e o
+# LogsDirectory acima já abre esse caminho sozinho.
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
 ProtectHome=read-only
-# ...exceto escrever o próprio log.
-ReadWritePaths=/root/projetos/backend/backend/logs
 
 [Install]
 WantedBy=multi-user.target
