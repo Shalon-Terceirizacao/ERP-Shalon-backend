@@ -22,11 +22,46 @@ if not DATABASE_URL:
         "?sslmode=require"
     )
 
+MIN_DB_TIMEOUT_SECONDS = 121  # requisito: sempre maior que 2 minutos
+DEFAULT_DB_TIMEOUT_SECONDS = 150
+
+
+def _timeout_seconds() -> int:
+    """Lê DB_TIMEOUT_SECONDS do ambiente; valores ausentes/inválidos usam o padrão."""
+    valor = os.getenv("DB_TIMEOUT_SECONDS", "")
+    if not valor.strip().isdecimal():
+        return DEFAULT_DB_TIMEOUT_SECONDS
+    return max(int(valor), MIN_DB_TIMEOUT_SECONDS)
+
+
+def connection_timeout(seconds: int) -> dict:
+    """Parâmetros libpq/psycopg2 que encerram conexões travadas após `seconds`.
+
+    - connect_timeout: desiste de abrir a conexão (rede/host inacessível).
+    - statement_timeout: o PostgreSQL cancela consultas que excedam o tempo.
+    - keepalives: detecta conexão TCP morta em ~seconds (idle + interval * count),
+      evitando que a requisição fique presa indefinidamente aguardando resposta.
+    """
+    intervalo = 10
+    ocioso = max(seconds - intervalo * 9, 1)
+    return {
+        "connect_timeout": seconds,
+        "options": f"-c statement_timeout={seconds * 1000}",
+        "keepalives": 1,
+        "keepalives_idle": ocioso,
+        "keepalives_interval": intervalo,
+        "keepalives_count": 9,
+    }
+
+
+DB_TIMEOUT_SECONDS = _timeout_seconds()
+
 engine = create_engine(
     DATABASE_URL,
     pool_size=15,
     pool_pre_ping=True,  # bool, não inteiro
-    echo=False
+    echo=False,
+    connect_args=connection_timeout(DB_TIMEOUT_SECONDS),
 )
 
 Base = declarative_base()

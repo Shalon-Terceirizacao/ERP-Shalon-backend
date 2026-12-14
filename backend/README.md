@@ -57,7 +57,7 @@ Os resultados de colunas, constraints e índices estão transcritos abaixo. As c
 | bairro | character varying(100) | Sim | — |
 | cidade | character varying(100) | Sim | — |
 | estado | character varying(2) | Sim | — |
-| data_admisssao | date | Não | — |
+| data_admissao | date | Não | — |
 | data_demissao | date | Sim | — |
 | cargo | character varying(30) | Não | — |
 | centro_de_custo | character varying(100) | Sim | — |
@@ -83,7 +83,7 @@ Os resultados de colunas, constraints e índices estão transcritos abaixo. As c
 | atualizado_em | timestamp without time zone | Sim | CURRENT_TIMESTAMP |
 | atualizado_por | character varying(100) | Sim | — |
 
-O nome `data_admisssao`, com três letras “s”, e o tamanho de `logradouro` foram confirmados assim no banco; não são correções de escrita deste relatório.
+O tamanho de `logradouro` foi confirmado assim no banco; não é correção de escrita deste relatório. A coluna de admissão chama-se `data_admissao` (dois “s”) — o model chegou a declará-la com três “s”, o que quebrava qualquer leitura do registro completo, e foi corrigido.
 
 **Chaves, constraints e relacionamentos:**
 
@@ -327,3 +327,1520 @@ A competência usa o primeiro dia apenas como representação do mês, não como
 O DTO usa apenas a biblioteca padrão em runtime; a referência ao model fica sob `TYPE_CHECKING`, evitando importar a configuração de banco ao importar o DTO. Esta tarefa não integra o DTO às rotas existentes.
 
 Testes: `python3 -m unittest test_rh_dtos -v`, com as dependências do projeto disponíveis. Cobrem conversão do model SQLAlchemy sem consultar o banco, ausência de acesso ao PDF/JSONB, serialização/precisão monetária, competência inválida e importação independente do banco.
+
+## TASK-006 — Repository sem carregamento de PDF
+
+As duas consultas de `modules/rh/repository.py` usam `colaborador_id` e `load_only` para selecionar `contra_cheque_id`, `colaborador_id`, `vigencia_mes`, `vigencia_ano` e `metadados`. Retornam listas de models com esses atributos carregados, mesmo após fechar a sessão. `pdf` permanece não carregado; `raiseload=True` impede carregamento implícito pela opção de consulta. Nenhum download de PDF foi implementado aqui.
+
+O print dos resultados foi removido. O tratamento de exceções foi limitado a `SQLAlchemyError`; a listagem ainda preserva o comportamento existente de retornar lista vazia em erro de banco, pendência já registrada na análise inicial.
+
+Validação em 08/09/2026: consulta real ao PostgreSQL com `transaction_read_only=on`; colaborador 1 retornou 5 registros e o filtro mês 2/ano 2026 retornou 1. O SQL executado foi inspecionado em memória e não selecionou PDF. A conversão dos resultados em DTO funcionou sem consultas adicionais. Nenhum conteúdo pessoal ou binário foi exibido.
+
+Testes isolados em `test_rh_repository.py` cobrem filtros de colaborador/mês/ano, ausência de resultados, exclusão de PDF do SELECT e conversão após fechamento da sessão. Os 8 testes de repository/DTO passaram. Ruff e mypy passaram nos arquivos desta tarefa. Não houve alteração no banco.
+
+## TASK-007 — Consulta por competência
+
+A correção solicitada já foi implementada na TASK-006 e foi revalidada em **08/09/2026**. No código existente, o método correspondente a `get_contra_cheque_por_competencia` chama-se `get_contra_cheque_by_colaborador_e_vigencia_repo`. Esse nome foi preservado, pois é importado pelo service; não foi criada uma consulta duplicada.
+
+- [x] Usa `contracheques.colaborador_id`, conforme o banco e o model corrigido.
+- [x] Usa `load_only` com os campos de metadados e `raiseload=True`, excluindo `pdf`.
+- [x] Aplica simultaneamente os filtros de colaborador, `vigencia_mes` e `vigencia_ano`; a competência é recebida como dois inteiros, não como data/string.
+- [x] Consulta real somente leitura para colaborador 1, mês 2 e ano 2026 retornou 1 registro. O SQL executado não selecionou PDF, e o resultado foi convertido para DTO após o fechamento da sessão.
+- [x] Os 3 testes do repository passaram, incluindo diferenças de colaborador/mês/ano e ausência de registros. Ruff e mypy passaram nos arquivos de repository/teste.
+
+Nenhuma nova alteração de implementação ou schema foi necessária nesta tarefa. Esta validação do repository não equivale à conclusão das rotas HTTP ou de sua autorização.
+
+## TASK-008 — Service sem recursão
+
+`get_contra_cheque` em `modules/rh/service.py` chama `rh_repository.get_contra_cheque(colaborador_id)` e retorna a lista de models recebida, inclusive quando vazia. O projeto usa funções de módulo, portanto não foi criada classe, atributo `self.repository` ou infraestrutura de injeção. A consulta por competência também usa o import de módulo, preservando sua delegação. O import não utilizado de `requests` foi removido.
+
+Em 08/09/2026, o teste manual do service com PostgreSQL em modo somente leitura retornou 5 registros na listagem e 1 na competência 02/2026, sem recursão e sem selecionar PDF. Os 11 testes de service/repository/DTO passaram; os testes de regressão confirmam chamada única ao repository, retorno da lista e propagação de exceções sem repetição. Ruff e mypy passaram nos arquivos desta tarefa. As rotas HTTP não foram alteradas.
+
+## TASK-009 — Propagação de erros do repository
+
+`get_contra_cheque` não converte mais falhas do banco em `[]`. Nas duas consultas, o tratamento específico de `SQLAlchemyError` registra a operação e a classe da falha e usa `raise` para propagar a exceção original. Não há captura genérica de `Exception` no repository. O `finally` continua fechando a sessão; consultas bem-sucedidas sem registros ainda retornam lista vazia.
+
+O service já propaga as exceções, sem necessidade de alteração. Por inspeção do código atual, a função de rota da listagem responde 500 com mensagem genérica ao capturar a exceção; a função de consulta por competência deixa o handler global responder 500. Os demais bloqueios de roteamento previamente documentados não foram corrigidos nesta tarefa.
+
+Os logs do repository não incluem mais a representação textual da exceção SQLAlchemy, que pode conter SQL e parâmetros. Registram operação e tipo do erro. Os logs das camadas superiores permanecem como estavam e não foram abrangidos por essa alteração.
+
+Validação: 13 testes de repository/service/DTO passaram. Os novos casos provocam OperationalError em SQLite isolado em memória, verificam a propagação pelo service, o log ERROR e o fechamento da sessão nas duas consultas. Também verificam propagação de erros inesperados e preservação de lista vazia sem registros. Ruff e mypy passaram nos arquivos alterados. Nenhuma falha foi provocada no PostgreSQL remoto.
+
+Esta tarefa resolve a pendência de retorno vazio em erro registrada na TASK-006. Consumidores devem distinguir erro HTTP 500 de consulta bem-sucedida sem registros; nenhum ajuste de frontend foi realizado.
+
+## TASK-010 — Rotas e filtros na query string
+
+Endpoint canônico: **GET /api/v1/rh/contracheques**. Os decorators não contêm query parameters; os filtros são lidos de `request.args`. Os caminhos `/api/v1/rh/contracheque` e `/api/v1/rh/listarccheques` são aliases da mesma função, sem redirecionamento, para compatibilidade com os nomes anteriores.
+
+**Acesso adotado provisoriamente:** Bearer JWT com `role=admin`, via `require_auth("admin")`, em todas as URLs. Não existe vínculo conta-colaborador para autorizar acesso individual. A decisão de acesso foi solicitada durante a tarefa; sem resposta, foi adotada a restrição administrativa, sem liberar a consulta sem autenticação. A falha de cadastro público que atribui admin, registrada na TASK-002, continua pendente e precisa ser corrigida antes da disponibilização segura em produção. A TASK-010 não altera cadastro nem cria o vínculo.
+
+| Query parameter | Regra | Default |
+| --- | --- | --- |
+| colaborador_id | Opcional, inteiro entre 1 e 2147483647 | Sem filtro de colaborador |
+| mes | Opcional, inteiro entre 1 e 12 | Sem filtro de mês |
+| ano | Opcional, inteiro entre 1 e 9999, compatível com date do DTO | Sem filtro de ano |
+| vigencia_mes / vigencia_ano | Aliases de mes / ano | Mesma regra |
+| page | Inteiro positivo até 2147483647 | 1 |
+| per_page | Inteiro entre 1 e 100 | 20 |
+
+Os filtros são independentes. `competencia` não é aceito como string: use `mes` e `ano`. Parâmetros desconhecidos, repetidos, vazios, não inteiros, fora do intervalo ou aliases conflitantes retornam 400. Alias e nome canônico com o mesmo valor são aceitos. Sem filtros, retorna a página de todos os contra-cheques acessíveis ao perfil administrativo. A ordenação é ano decrescente, mês decrescente e UUID crescente como desempate.
+
+A consulta paginada foi acrescentada ao repository e o service converte seus resultados usando o DTO. Tanto SELECT quanto COUNT excluem PDF. Os métodos anteriores continuam disponíveis para seus consumidores.
+
+Exemplos de chamadas:
+
+- `GET /api/v1/rh/contracheques`
+- `GET /api/v1/rh/contracheques?colaborador_id=1`
+- `GET /api/v1/rh/contracheques?mes=2&ano=2026`
+- `GET /api/v1/rh/contracheques?colaborador_id=1&mes=2&ano=2026&page=1&per_page=20`
+- `GET /api/v1/rh/contracheque?colaborador_id=1&vigencia_mes=2&vigencia_ano=2026`
+
+Resposta 200: objeto com `data` (lista de DTOs), `message` e `pagination` (`page`, `per_page`, `total`, `pages`). Lista vazia retorna 200 com `data: []`. Valores/data de envio seguem opcionais, conforme TASK-005. Erros de filtros retornam `error.code=INVALID_QUERY` com 400; erros internos retornam `error.code=INTERNAL_ERROR` e mensagem genérica com 500. Erros de autenticação/perfil preservam o contrato existente de `require_auth`, com 401/403 e `error` textual.
+
+Compatibilidade: os nomes de caminho e os aliases de competência foram mantidos, mas o frontend precisa enviar JWT administrativo e consumir o envelope `data/pagination`. Os antigos decorators não correspondiam a chamadas convencionais com query string. Nenhuma garantia de compatibilidade é feita para URLs com o caractere `?` codificado como parte literal do caminho ou endpoints históricos diferentes dos dois aliases acima.
+
+Validação: testes HTTP com SQLite isolado cobrem filtros, paginação, aliases, parâmetros inválidos, autenticação, perfil, erro de banco e ausência de PDF no SQL/JSON. Verificação manual em 08/09/2026, usando blueprint local e PostgreSQL somente leitura: sem filtros e colaborador 1 retornaram 5 registros; competência 02/2026 retornou 1; página 2 com tamanho 1 retornou 1; mês 13 retornou 400. Usou-se chave JWT descartável apenas no processo local, sem gerar token válido para a aplicação remota, e nenhum dado pessoal foi exibido.
+
+## TASK-011 — Serialização JSON por DTO
+
+O comportamento solicitado já foi integrado na TASK-010: `listar_contra_cheques` no service converte cada model com `ContraChequeMetadadosDTO.from_model(model).to_dict()`, e a rota retorna o envelope com `jsonify`. Não é necessário duplicar a transformação na rota ou adicionar Marshmallow.
+
+Cada item de `data` contém exatamente `id` (UUID textual), `colaborador_id` (inteiro), `competencia` (data ISO, dia 1), `valor_bruto`, `valor_liquido` e `data_envio`. Os três últimos são null na conversão do model atual; quando fornecidos ao DTO, Decimal é convertido para string sem perda de precisão e data_envio para data ISO. O envelope contém também `message` e `pagination`. Lista vazia continua sendo `data: []`. PDF, JSONB arbitrário e atributos internos do ORM não são expostos.
+
+Foram acrescentados testes HTTP para o corpo JSON completo de um registro, o envelope vazio e o tratamento de Decimal/data com DTO sintético. Verificação manual local com SQLite em memória confirmou HTTP 200, Content-Type application/json, parsing por json.loads e os seis campos esperados. Nenhum acesso ao banco remoto foi necessário. A suíte executada passou (32 execuções de testes, incluindo os casos herdados do repository); Ruff e mypy passaram nos arquivos verificados. Não houve alteração adicional de implementação: apenas testes e documentação nesta tarefa.
+
+## TASK-012 — Resposta com registros, lista vazia e erro
+
+A rota mantém `return jsonify(...), 200` para consultas bem-sucedidas e agora inclui **success: true**, tanto com registros quanto com lista vazia. O service monta esse envelope após serializar os models. `message` e `pagination` foram preservados para os consumidores existentes.
+
+- Com registros: `{"success": true, "data": [...], "message": "Registros encontrados", "pagination": {...}}`, HTTP 200.
+- Sem registros: `{"success": true, "data": [], "message": "Nenhum contracheque encontrado", "pagination": {...}}`, HTTP 200.
+- Filtro inválido: `{"success": false, "error": {"code": "INVALID_QUERY", "message": "..."}}`, HTTP 400.
+- Falha interna: `{"success": false, "error": {"code": "INTERNAL_ERROR", "message": "Erro interno do servidor"}}`, HTTP 500.
+
+Erros de autenticação/perfil produzidos por `core.auth.require_auth` antes da função de rota preservam seu contrato anterior (401/403, error textual); o middleware compartilhado não foi alterado nesta tarefa.
+
+Os testes do contrato JSON foram atualizados para validar booleanos reais de success, a mensagem exata da lista vazia e os erros 400/500. As 32 execuções de testes passaram; Ruff e mypy passaram nos três arquivos verificados. Verificação manual local com dados sintéticos confirmou HTTP 200 com um registro, HTTP 200 com lista vazia e HTTP 400 para mês inválido, todos como application/json. Não houve acesso ou alteração do banco remoto.
+
+## TASK-013 — Autenticação das rotas existentes
+
+A listagem `/api/v1/rh/contracheques` e seus aliases `/contracheque` e `/listarccheques` já estavam protegidos pelo mesmo `@require_auth("admin")`; a proteção foi mantida e revalidada. **O download ficou para uma tarefa própria, por decisão explícita do usuário.** Não existe endpoint de download nesta entrega, e o critério referente a ele está adiado.
+
+O middleware compartilhado em `core/auth.py` agora padroniza os erros:
+
+| Situação | HTTP | error.code | error.message |
+| --- | --- | --- | --- |
+| Sem Bearer token | 401 | TOKEN_MISSING | Token ausente |
+| JWT inválido, assinatura incorreta ou claims inválidos | 401 | TOKEN_INVALID | Token inválido |
+| JWT expirado | 401 | TOKEN_EXPIRED | Token expirado |
+| Perfil fora dos permitidos | 403 | FORBIDDEN | Sem permissão |
+
+O envelope é `{"success": false, "error": {"code": "...", "message": "..."}}`. Respostas 401 incluem `WWW-Authenticate: Bearer`. Esse formato substitui o `error` textual documentado nas tarefas anteriores e vale para consumidores do middleware compartilhado; o frontend deve ler `error.message`.
+
+A validação continua exigindo assinatura HS256 e agora exige explicitamente `sub`, `role` e `exp`; identidade e perfil devem ser strings não vazias. Isso impede que claims ausentes provoquem KeyError ou que um token sem exp seja aceito pela configuração anterior. O login existente já emite esses campos. A anotação de generate_token foi alinhada à identidade textual usada pelo login.
+
+Após autenticação, `g.user_id` continua contendo o `conta_id` do claim sub, e `g.user_role` contém role. Não foi criado um vínculo com colaborador. Os problemas de cadastro público como admin, conta inativa e revogação identificados na TASK-002 não foram corrigidos por esta tarefa e continuam relevantes para a liberação em produção.
+
+Validação: testes dos três caminhos com token válido, ausente, inválido, expirado, assinatura incorreta, claims ausentes/inválidos e perfil sem permissão, sem consultar o banco quando o acesso é negado. Teste adicional confirmou conta_id em g. As 34 execuções de testes passaram; Ruff e mypy passaram nos arquivos alterados. Verificação manual local confirmou 401 sem token/inválido, 200 com admin válido e 403 para usuário sem permissão. Apenas chaves e tokens sintéticos locais foram utilizados.
+
+## TASK-014 — Validação de vínculo conta-colaborador
+
+Implementado `validar_acesso_contracheque(conta_id, colaborador_id)` no service. Retorna `True` quando a conta ativa possui o vínculo solicitado ou é administradora; caso contrário, levanta `PermissionError`, convertido pela rota em HTTP 403 com `success: false` e `error.code=FORBIDDEN`.
+
+**Cardinalidade escolhida pelo usuário: 1:1.** A associação está no model `core/models/conta_colaborador.py` e na tabela `public.conta_colaborador`:
+
+- `conta_id`: UUID, PRIMARY KEY, FK para `public.conta(conta_id)`.
+- `colaborador_id`: INTEGER NOT NULL UNIQUE, FK para `public.colaboradores(colaborador_id)`.
+- Ambas as FKs usam ON DELETE CASCADE; excluir uma conta ou colaborador remove a associação, não a entidade do outro lado.
+
+A migração SQL manual `migrations/001_conta_colaborador.sql` foi aplicada ao PostgreSQL configurado e confirmada por inspeção de schema. Executa em transação, com limites de tempo de lock/statement. Esta é uma migração pontual, não um baseline completo nem uma instalação de Alembic. Para outros ambientes, aplicar uma única vez após conferir o destino; o script falha se a tabela já existe para evitar ignorar um schema divergente.
+
+**Não foram criados vínculos automaticamente.** A verificação após a migração encontrou zero associações. O cadastro deve usar pares de IDs explicitamente confirmados pelo responsável; email/nome coincidente não é prova de vínculo. Sem cadastro, contas comuns recebem 403. A TASK-014 não cria endpoint de administração de vínculos.
+
+### Regras efetivas
+
+1. A rota exige um JWT válido com `@require_auth()` e passa exclusivamente `g.user_id` ao service como conta_id.
+2. O repository consulta apenas os campos necessários de `conta`, `usuarios` e `conta_colaborador`. Não consulta senhas, dados pessoais ou PDF para autorizar.
+3. Conta ausente, inativa, sem usuário ou com tipos de usuário conflitantes não recebe acesso.
+4. Administrador é identificado por `usuarios.tipo_id == 1` no banco atual; o texto `role` do JWT não concede privilégio por si só. Uma conta com vários usuários do mesmo tipo tem perfil consistente; tipos diferentes são negados.
+5. Com `colaborador_id`, o service valida o vínculo antes da consulta de contra-cheques.
+6. Sem `colaborador_id`, a conta comum recebe automaticamente o filtro do próprio colaborador; o administrador pode listar todos, com a paginação existente.
+7. Sem vínculo, com identidade inválida ou ao tentar acessar outro colaborador, retorna 403 sem consultar documentos.
+8. Falha de banco na verificação propaga como erro interno (500); nunca libera acesso ou é interpretada como administrador.
+
+As regras valem para `/contracheques`, `/contracheque` e `/listarccheques`. O download segue adiado conforme a decisão da TASK-013. A alteração substitui a restrição provisória exclusivamente por role=admin da TASK-010. Os métodos antigos de consulta do service/repository permanecem funções internas; a rota utiliza `listar_contra_cheques`, que exige conta_id e faz autorização.
+
+Validação: 38 execuções de testes passaram, incluindo conta correta, conta de outro colaborador, administrador, conta inativa/inexistente/sem vínculo, perfis conflitantes, token com role diferente do perfil real, ausência de filtro e falha da tabela de vínculo. Foram verificadas as três URLs. Ruff e mypy passaram nos seis arquivos novos/alterados verificados. Os cenários de vínculo preenchido foram testados apenas no SQLite isolado; nenhum vínculo de pessoa real foi inventado para testes no PostgreSQL.
+
+**Pendência de segurança preexistente:** o cadastro público ainda atribui tipo 1 no banco. Consultar o perfil atual não corrige esse processo de concessão de administrador; ele precisa ser corrigido antes da liberação segura em produção.
+
+## TASK-015 — Integração da autorização na listagem
+
+O handler passa o conta_id autenticado de `g.user_id` para `listar_contra_cheques`. Esse service já chama `validar_acesso_contracheque` antes de consultar os documentos quando há colaborador_id; sem filtro, resolve o colaborador autorizado antes da consulta. A integração da TASK-014 foi preservada no service, sem repetir a consulta de autorização no handler.
+
+A rota captura PermissionError e agora responde exatamente:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Usuário sem permissão para acessar este contracheque"
+  }
+}
+```
+
+Status HTTP: **403**. Vale para a URL canônica e seus dois aliases. Administradores ativos com perfil consistente no banco mantêm acesso a todos; usuários comuns ficam limitados ao vínculo da conta autenticada.
+
+Um novo teste HTTP acompanha a chamada real da validação e da consulta: confirma que o conta_id vem do JWT, que a validação ocorre primeiro e que a consulta de documentos não é executada quando a conta solicita outro colaborador. Os testes também verificam a mensagem completa do 403 nos três caminhos. As 39 execuções de testes passaram; Ruff e mypy passaram nos arquivos verificados. Nenhum dado remoto foi alterado nesta tarefa.
+
+**Download continua adiado para tarefa própria**, conforme decisão explícita na TASK-013. Não foi criado endpoint de PDF nesta entrega; a validação deverá ser aplicada antes da leitura dos bytes quando ele for implementado.
+
+## TASK-016 — Validação dos parâmetros
+
+O helper `validar_parametros_contracheque(parametros)` está em `modules/rh/validacoes.py` e recebe o MultiDict da query string (`request.args`), sem depender de contexto Flask ou consultar o banco. Retorna um TypedDict com inteiros normalizados e defaults de paginação; levanta ValueError com mensagem descritiva quando inválido.
+
+- colaborador_id: opcional; inteiro positivo até 2147483647, limite da coluna INTEGER.
+- mes: opcional; inteiro entre 1 e 12.
+- ano: opcional; inteiro entre **1900 e 2100**, inclusive. Esse intervalo substitui 1–9999 da TASK-010.
+- vigencia_mes e vigencia_ano: aliases com as mesmas regras. Valores conflitantes são rejeitados.
+- page/per_page: preservam os limites e defaults anteriores.
+
+Parâmetro ausente significa ausência de filtro; vazio, decimal fracionário, negativo, texto ou valor fora dos limites é inválido. Parâmetros repetidos e desconhecidos continuam rejeitados. Competência textual MM/YYYY ou YYYY-MM não é interpretada implicitamente: o contrato usa mes/ano.
+
+A rota aplica o helper após autenticação JWT e antes de qualquer consulta de autorização/documentos. ValueError retorna HTTP 400 com success=false e error.code=INVALID_QUERY, incluindo mensagem que descreve o campo e seus limites. Os três caminhos compartilham essa validação.
+
+Validação: 45 execuções de testes passaram, incluindo limites inclusivos, formatos inválidos, valores ausentes/vazios, aliases, conflitos e confirmação de que ano inválido não gera SQL. Ruff e mypy passaram nos quatro arquivos verificados. Nenhum banco remoto foi acessado ou alterado.
+
+## TASK-017 — Paginação por limit/offset
+
+A listagem aceita `limit` (padrão **50**, entre 1 e 100) e `offset` (padrão **0**, entre 0 e 2147483647). O helper valida e normaliza esses valores; o service os repassa ao repository, que aplica `.limit(limit).offset(offset)`. A contagem `.count()` usa os mesmos filtros de colaborador/mês/ano, antes do recorte. A autorização também restringe a contagem: usuários comuns não recebem o total de outras pessoas.
+
+O objeto `pagination` inclui:
+
+- `total`: quantidade de registros autorizados que atendem aos filtros.
+- `limit` e `offset`: recorte aplicado.
+- `next`: offset da próxima consulta com o mesmo limit, ou null no fim.
+- `prev`: offset anterior com o mesmo limit, ou null no início/sem resultados. Se o offset excede o total, aponta no máximo para o início da última página válida.
+- `page`, `per_page` e `pages`: campos preservados para compatibilidade. per_page equivale a limit; page é null quando offset não é múltiplo de limit, pois não corresponde a uma página inteira nesse formato.
+
+Exemplo: `GET /api/v1/rh/contracheques?limit=2&offset=1`. Para total=4, retorna até dois itens, next=3 e prev=0. next/prev são números, não URLs; o cliente deve preservar filtros e limit ao navegar. A ordem continua sendo ano/mês decrescentes e UUID crescente para desempate.
+
+`page/per_page` continuam aceitos na entrada, com os defaults legados page=1/per_page=20 quando algum deles for informado; são convertidos em limit/offset. Misturar os dois formatos retorna 400. Sem qualquer parâmetro de paginação, passam a valer 50/0. Limites inválidos, offsets negativos/fracionários, parâmetros repetidos e overflow na conversão legada retornam 400 antes do banco.
+
+O envelope success/data/message e a serialização DTO permanecem. COUNT e SELECT não carregam PDF. Offset além do total retorna HTTP 200 com data vazia e total preservado. A paginação por offset não representa um snapshot entre requisições: inserções/exclusões concorrentes podem mudar posições.
+
+Validação: 49 execuções de testes passaram, cobrindo defaults, offsets não alinhados, primeira/última página, além do total, lista vazia, limites 1/100, entradas inválidas, compatibilidade legada, contagem autorizada e presença de LIMIT/OFFSET/COUNT sem PDF no SQL. Ruff e mypy passaram nos cinco arquivos verificados. Não houve consulta ou alteração do PostgreSQL remoto, nem criação de índice sem medição de desempenho.
+
+## TASK-018 — Ordenação padrão por competência
+
+As três consultas de contra-cheques compartilham a ordem `vigencia_ano DESC, vigencia_mes DESC, contra_cheque_id ASC`. A listagem paginada já tinha essa ordem; ela foi centralizada em `_ORDEM_COMPETENCIA` e aplicada também à listagem antiga por colaborador e à consulta por competência. O UUID desempata registros do mesmo mês/ano para navegação consistente.
+
+No banco confirmado, mês e ano são SMALLINT NOT NULL: são ordenáveis numericamente, sem conversão de VARCHAR ou construção de DATE. Ordenar primeiro por ano e depois por mês garante, por exemplo, que janeiro/2026 preceda dezembro/2025. A ordenação é aplicada antes de LIMIT/OFFSET e não altera o COUNT. Não foi adicionado parâmetro de ordenação customizada, que era opcional nesta tarefa.
+
+Validação: teste com inserções fora de ordem, virada de ano, competências iguais e três páginas confirmou a sequência esperada e o desempate por UUID. As 52 execuções de testes passaram; Ruff e mypy passaram nos arquivos alterados. Verificação manual do endpoint local com dados sintéticos retornou HTTP 200 e a sequência 2026-03-01, 2026-02-01, 2025-02-01. Nenhuma alteração ou consulta ao PostgreSQL remoto foi necessária.
+
+## TASK-019 — Handlers centralizados no blueprint de RH
+
+As exceções de domínio estão em `modules/rh/exceptions.py` e são tratadas por `@bp.errorhandler` em `modules/rh/routes.py`. A função da rota apenas valida parâmetros, chama o service e retorna sucesso; não contém mais blocos try/except de resposta.
+
+| Exceção | HTTP | code | Mensagem padrão |
+| --- | --- | --- | --- |
+| ParametroInvalido | 400 | INVALID_QUERY | Parâmetro inválido (ou descrição pública específica do campo) |
+| PermissaoNegada | 403 | FORBIDDEN | Usuário sem permissão para acessar este contracheque |
+| ContraChequeNaoEncontrado | 404 | CONTRACHEQUE_NOT_FOUND | Contracheque não encontrado |
+| Exceção inesperada, incluindo falha de banco | 500 | INTERNAL_ERROR | Erro interno do servidor |
+
+Formato atual dos erros do RH, substituindo o envelope aninhado das tarefas anteriores:
+
+```json
+{"success": false, "error": "Usuário sem permissão para acessar este contracheque", "code": "FORBIDDEN"}
+```
+
+`validacoes.py` levanta ParametroInvalido, e as verificações de autorização no service levantam PermissaoNegada. Elas também herdam ValueError/PermissionError, respectivamente, mantendo compatibilidade com consumidores internos desses tipos. ContraChequeNaoEncontrado está disponível e possui handler testado para futuras consultas de recurso individual; lista vazia continua sendo sucesso 200, sem levantar 404. O download continua adiado.
+
+Erros de domínio são registrados em WARNING com o código; erros inesperados em ERROR com a classe da exceção. O handler não registra a mensagem bruta/stack da exceção inesperada, SQL, parâmetros, JWTs ou dados pessoais. Mensagens de exceções de domínio devem conter apenas descrições públicas seguras.
+
+As respostas de autenticação 401/403 do middleware compartilhado são adaptadas por `@bp.after_request` apenas no RH para o mesmo formato plano, preservando headers como WWW-Authenticate. `core/auth.py` e os contratos dos demais módulos não foram alterados nesta tarefa. O frontend do RH deve ler `error` como texto e `code` no nível principal.
+
+HTTPException levantada dentro de um handler RH preserva status e headers, usa code HTTP_<status> e mensagem pública genérica do status. Handlers locais de 404/405 foram registrados explicitamente porque os handlers globais desses códigos teriam precedência sobre o handler genérico local. Erros de roteamento sem blueprint identificado (URL inexistente ou método rejeitado antes do handler) continuam no handler global, conforme o funcionamento do Flask; esta tarefa não altera esse contrato global.
+
+Validação: 57 execuções de testes passaram. Cobrem o mapeamento das três exceções nos três aliases, precedência sobre o handler global, manutenção do 404 global fora do blueprint, preservação de status/Allow em 405 interno, adaptação do 401/Bearer, logs e ausência de detalhes privados nas falhas 500. Ruff e mypy passaram nos seis arquivos verificados. Nenhum banco remoto foi acessado ou alterado.
+
+## TASK-020 — Busca exclusiva do PDF no repository
+
+Criado `get_pdf_by_id(contra_cheque_id)` em `modules/rh/repository.py`. Aceita UUID ou sua representação textual, filtra pela chave primária e retorna `bytes` do campo BYTEA, ou `None` quando não encontra o registro. Também tolera NULL como None, embora o banco atual defina pdf NOT NULL. Bytes vazios permanecem `b''`, sem serem confundidos com registro ausente. UUID malformado levanta ValueError antes de abrir a sessão.
+
+Foi usada projeção direta `db.query(contracheques.pdf)` em vez de load_only sobre o model: load_only ainda inclui a chave primária para materializar a entidade, enquanto a projeção seleciona exclusivamente pdf. O UUID aparece apenas no filtro parametrizado. `bytes(...)` normaliza o resultado binário do driver, sem Base64 ou conversão para texto. Erros SQLAlchemy são registrados apenas pelo tipo, propagados, e a sessão é fechada no finally.
+
+Este é um método interno de acesso a dados, sem autorização própria. Uma futura rota/service de download deve localizar o proprietário e validar a conta antes de chamá-lo; ainda não foi criado endpoint de PDF.
+
+Validação: 69 execuções de testes passaram, incluindo projeção SQL, UUID textual/objeto, ausência, formato inválido, bytes vazios, falha de banco e fechamento de sessão. Ruff e mypy passaram nos dois arquivos alterados. Teste manual no PostgreSQL somente leitura confirmou bytes para o UUID real da TASK-001, None para UUID inexistente e ValueError para UUID malformado. Nenhum conteúdo binário foi exibido ou salvo.
+
+O registro real testado continua contendo apenas 8 bytes, conforme TASK-001. O método recupera o conteúdo armazenado; não valida nem corrige a integridade do PDF. Nenhum dado ou schema remoto foi alterado.
+
+## Contratos — remodelagem e carga inicial (migration 003)
+
+Primeira parte do vínculo contratos → postos → colaboradores. Esta etapa cobre
+apenas contratos, órgãos e termos aditivos; centros de custo, itens/postos e
+alocações ficam para as etapas seguintes.
+
+### Modelo
+
+```text
+clientes (quem é faturado, CNPJ único)
+   └── orgaos (quem demanda o contrato)
+          └── contratos
+                 ├── termos_aditivos   (1:N — prorrogações e reajustes)
+                 ├── repactuacoes      (1 por contrato + ano de CCT)
+                 ├── contatos_contrato
+                 └── notas_importacao_contrato
+contratos → leis, sindicatos (vocabulários fechados)
+```
+
+O nível `orgaos` existe porque `clientes.cnpj` é UNIQUE e 67 órgãos dividem 58
+CNPJs: a Prefeitura do Recife tem 7 secretarias no CNPJ 10.565.000/0001-92. Sem
+ele, ou o unique de CNPJ cai, ou 9 órgãos ficam de fora.
+
+### Vigência
+
+`contratos.data_inicio` e `contratos.data_fim` são a vigência **original**. A
+vigência **atual** vem do termo aditivo de maior `vigencia_fim` e deve ser lida
+pela view `vw_contratos_vigencia`, que também expõe `origem_vigencia`
+(`ORIGINAL` ou `TERMO_ADITIVO`), `dias_para_vencer` e `limite_vigencia`.
+
+As colunas `ta_vigente_inicio` e `ta_vigente_termino` foram removidas de
+`contratos`: manter a vigência em dois lugares garante divergência. O mesmo
+vale para `lei` (texto livre → `lei_id`) e `cct_vigente` (→ `cct_faturada`).
+
+`termos_aditivos` tem um EXCLUDE sobre `daterange(vigencia_inicio,
+vigencia_fim, '[]')`, então dois termos do mesmo contrato não podem cobrir o
+mesmo dia.
+
+### Carga inicial
+
+```bash
+./scripts/aplicar_migration.sh migrations/003_contratos_remodelagem.sql
+python scripts/carga_contratos.py --dry-run   # executa e desfaz
+python scripts/carga_contratos.py             # grava
+```
+
+Origem: `temp_files/CARGA_INICIAL_contratos_retrato.json`. O script é
+idempotente — a identidade de cada entidade é a chave natural (código da lei,
+nome do sindicato, CNPJ do cliente, nome+cliente do órgão, órgão+número do
+contrato).
+
+Resultado esperado, conferido em transação com rollback antes de aplicar:
+
+```text
+leis                        4
+sindicatos                 13
+clientes                   62   (48 existentes + 14 criados)
+orgaos                     68
+contratos                  93
+termos_aditivos            78
+repactuacoes              279
+contatos_contrato          30
+notas_importacao_contrato  18
+```
+
+Os 6 contratos de teste que existiam (`asdasd`, `qwe12344123`, `12398000`,
+`12398000-1`, `190882-1`, `18749930`) são apagados pela migration, que aborta
+se alguma tabela dependente tiver linhas.
+
+São 68 órgãos para 67 no JSON porque a Prefeitura do Cabo de Santo Agostinho
+aparece com o mesmo nome em dois CNPJs. O par (nome, CNPJ) vira dois registros,
+preservando a informação em vez de descartar um dos CNPJs.
+
+### Limitações registradas no banco
+
+- 78 dos 93 contratos já estavam prorrogados e o JSON não traz o histórico de
+  termos (`Termo: 0`), só o período vigente. Para esses, o script grava **um**
+  termo com `historico_incompleto = TRUE` e `contratos.data_fim` nulo: a
+  vigência atual é confiável, os termos anteriores não existem na origem e não
+  são inventados.
+- O contrato 092/2022 (Cabo de Santo Agostinho) tem `limite_vigencia`
+  (2027-10-25) anterior ao fim da vigência (2027-11-01). O CHECK de vigência
+  não cobre essa comparação justamente por isso; o caso precisa de conferência.
+- 6 contratos não têm sindicato na origem.
+- `contratos.evento` (9) e `contratos.importacao` (1) do JSON não são
+  carregados: são rastro de auditoria da planilha, sem tabela de destino.
+
+### POST /api/v1/contratos
+
+Cria um contrato. `POST /api/v1/contratos/contrato` continua respondendo, para
+não quebrar consumidores existentes.
+
+```text
+Autenticação: conforme app.py
+
+Body (obrigatórios):
+  orgao_id         integer  — determina também o cliente faturado
+  numero_contrato  string   — até 20 caracteres
+  lei              string   — código cadastrado em leis ('14.133/21')
+  data_inicio      date     — YYYY-MM-DD
+
+Body (opcionais):
+  data_fim, limite_vigencia, objeto, descricao, contrato_analit,
+  processo_licitatorio, cidade_servico, endereco_servico, cct_faturada,
+  ordem_servico, status_contrato, situacao_manual, assinado, valor_mensal,
+  valor_anual, apolice_seguro_garantia_numero,
+  apolice_seguro_garantia_vigencia, observacoes
+
+Respostas:
+  201  {"data": {"contrato_id": "..."}, "message": "Contrato criado com sucesso"}
+  400  INVALID_PAYLOAD   — JSON ausente, campo obrigatório faltando, data ou
+                           valor inválido, texto acima do limite da coluna,
+                           status/situação fora do vocabulário
+  404  ORGAO_NOT_FOUND   — orgao_id inexistente
+  409  CONFLICT          — número já usado nesse órgão
+  500  INTERNAL_ERROR    — resposta genérica; o detalhe só vai para o log
+```
+
+`cliente_id` é derivado do órgão e ignorado se enviado no corpo: quem chama a
+API não escolhe a qual cliente o contrato pertence. A chave natural é (órgão,
+número), não o número isolado — 8 números se repetem entre órgãos diferentes
+(`010/2024` aparece em 3).
+
+Validação: 136 execuções de testes passaram, sendo 26 novas em
+`test_contratos.py` (sucesso, obrigatórios ausentes, órgão inexistente, lei
+inválida, duplicidade, datas e valores inválidos, vocabulários, limites de
+coluna, envelope HTTP, caminho legado e não-vazamento de detalhe de erro).
+Ruff e mypy não estão instalados no ambiente e não foram executados.
+
+---
+
+## Prestadores de serviço — modelagem e rotas
+
+### Modelagem existente no banco
+
+A tabela `public.prestador_servico` já existia e **não foi alterada**. Estrutura
+real conferida no PostgreSQL remoto:
+
+```text
+prestador_id    uuid          NOT NULL  DEFAULT gen_random_uuid()  PK
+nome_prestador  varchar(100)  NOT NULL
+telefone        varchar(30)   NULL
+endereco        varchar(255)  NULL
+chave_pix       varchar(100)  NULL
+nome_banco      varchar(50)   NULL
+conta_bancaria  varchar(30)   NULL
+cpf             varchar(11)   NULL      UNIQUE
+ativo           boolean       NOT NULL  DEFAULT true
+criado_em       timestamp     NOT NULL  DEFAULT CURRENT_TIMESTAMP
+```
+
+Constraints:
+
+```text
+prestador_servico_pkey      PRIMARY KEY (prestador_id)
+prestador_servico_cpf_key   UNIQUE (cpf)
+chk_cpf_prestador           CHECK (cpf IS NULL OR cpf ~ '^[0-9]{11}$')
+```
+
+Dependência: `designacoes_substituicoes.prestador_id` referencia
+`prestador_servico(prestador_id)`. Naquela tabela o CHECK `chk_tipo_substituto`
+exige exatamente um substituto — `colaborador_substituto_id` **ou**
+`prestador_id` —, ou seja, o prestador existe no modelo para assumir uma
+substituição quando não há colaborador disponível.
+
+O que a modelagem **não** oferece, e que a API precisou contornar:
+
+- **CPF só com dígitos.** O CHECK rejeita máscara. O service aceita
+  `529.982.247-25` ou `52998224725` e grava sempre os 11 dígitos; os dígitos
+  verificadores também são conferidos, porque o CHECK só olha o formato.
+- **CPF opcional e único.** Vários prestadores podem ficar sem CPF, mas dois não
+  podem compartilhar o mesmo — daí o 409.
+- **Sem `atualizado_em`/`atualizado_por`.** A linha não guarda rastro de edição;
+  a tabela não tem onde registrar quem alterou o quê.
+- **Sem vínculo com contrato, posto ou cliente.** O prestador é um cadastro
+  isolado, ligado à operação apenas através de `designacoes_substituicoes`.
+- **`nome_prestador` sem UNIQUE.** Homônimos são aceitos pelo banco.
+- Model em [core/models/prestador_servico.py](core/models/prestador_servico.py):
+  mapeia a tabela como ela é, sem criar nem alterar colunas.
+
+### Rotas
+
+Prefixo `/api/v1/prestadores-servico`. Autenticação em todas:
+`Bearer JWT` com perfil **admin** ou **gerencia** — o cadastro guarda CPF,
+chave PIX e conta bancária, então não é aberto ao perfil `usuario`.
+
+A listagem devolve apenas metadados; endereço, chave PIX, banco e conta
+bancária existem só no detalhe e não chegam a ser lidos do banco na listagem
+(`load_only(..., raiseload=True)`).
+
+```text
+POST /api/v1/prestadores-servico
+
+Body:
+  nome_prestador  string   obrigatório, até 100 caracteres
+  cpf             string   opcional, com ou sem máscara
+  telefone        string   opcional, 8 a 15 dígitos, até 30 caracteres
+  endereco        string   opcional, até 255
+  chave_pix       string   opcional, até 100
+  nome_banco      string   opcional, até 50
+  conta_bancaria  string   opcional, até 30
+  ativo           boolean  opcional, padrão true
+
+Respostas:
+  201  {"success": true, "data": {...registro completo...}, "message": "..."}
+  400  INVALID_PAYLOAD   — JSON ausente, nome_prestador vazio, CPF ou telefone
+                           inválido, texto acima do limite da coluna, campo
+                           inexistente no corpo
+  401  TOKEN_MISSING / TOKEN_INVALID / TOKEN_EXPIRED
+  403  FORBIDDEN         — perfil fora de admin/gerencia
+  409  CONFLICT          — CPF já cadastrado
+  500  INTERNAL_ERROR    — resposta genérica; detalhe só no log
+```
+
+```text
+GET /api/v1/prestadores-servico
+
+Query (todos opcionais):
+  page      integer  >= 1, padrão 1
+  per_page  integer  1..100, padrão 20
+  nome      string   filtro parcial (ILIKE), até 100 caracteres
+  cpf       string   busca exata, com ou sem máscara
+  ativo     boolean  true ou false
+
+Respostas:
+  200  {"success": true,
+        "data": [{prestador_id, nome_prestador, cpf, telefone, ativo, criado_em}],
+        "pagination": {"page": 1, "per_page": 20, "total": 0, "pages": 0},
+        "message": "Registros encontrados" | "Nenhum prestador encontrado"}
+  400  INVALID_QUERY     — parâmetro desconhecido, repetido ou fora do intervalo
+  401 / 403 / 500
+```
+
+```text
+GET /api/v1/prestadores-servico/{prestador_id}
+
+Registro completo, inclusive dados de pagamento. É a origem dos dados da tela
+de edição.
+
+Respostas:
+  200  {"success": true, "data": {...}, "message": "..."}
+  400  INVALID_QUERY     — prestador_id fora do formato UUID
+  404  RESOURCE_NOT_FOUND
+  401 / 403 / 500
+```
+
+```text
+PATCH /api/v1/prestadores-servico/{prestador_id}   — alteração parcial
+PUT   /api/v1/prestadores-servico/{prestador_id}   — substituição completa
+
+Campos editáveis: nome_prestador, cpf, telefone, endereco, chave_pix,
+nome_banco, conta_bancaria, ativo. As mesmas validações do POST.
+
+PATCH altera somente os campos enviados e exige ao menos um. Enviar `null` em
+um campo opcional limpa o valor.
+PUT substitui todos os campos editáveis: os omitidos ficam nulos e `ativo`
+omitido volta a true. nome_prestador continua obrigatório.
+
+`prestador_id` e `criado_em` são imutáveis: podem vir no corpo (para que um
+PATCH possa reenviar o objeto devolvido pelo GET de detalhe) e são ignorados.
+Qualquer outro campo desconhecido é rejeitado com 400, para que um nome de
+campo digitado errado não falhe em silêncio.
+
+Respostas:
+  200  {"success": true, "data": {...registro completo...}, "message": "..."}
+  400  INVALID_PAYLOAD   — corpo inválido, nenhum campo informado (PATCH),
+                           nome_prestador ausente (PUT), valor inválido
+  400  INVALID_QUERY     — prestador_id fora do formato UUID
+  404  RESOURCE_NOT_FOUND
+  409  CONFLICT          — CPF pertence a outro prestador
+  401 / 403 / 500
+```
+
+Não há `DELETE`: `designacoes_substituicoes` referencia o prestador e apagar a
+linha quebraria o histórico de substituições. Para tirar um prestador de uso,
+use `PATCH` com `{"ativo": false}`.
+
+### Estrutura e decisões
+
+```text
+core/models/prestador_servico.py    model da tabela existente
+modules/prestadores/exceptions.py   erros de domínio -> status HTTP
+modules/prestadores/repository.py   acesso ao banco, transação por escrita
+modules/prestadores/service.py      validação, normalização, serialização
+modules/prestadores/routes.py       HTTP, Swagger e handlers de erro
+```
+
+- Duplicidade de CPF é verificada antes do INSERT/UPDATE e a `IntegrityError`
+  do UNIQUE também é traduzida para 409, cobrindo a corrida entre a conferência
+  e a gravação.
+- Toda escrita faz commit no sucesso e rollback em qualquer falha; uma edição
+  com um campo inválido no meio do corpo não grava nada, porque a validação
+  inteira acontece antes de abrir a transação.
+- Erro inesperado responde `INTERNAL_ERROR` genérico; o tipo da exceção vai
+  para o log, sem stack trace na resposta. Os logs não registram CPF, chave PIX
+  nem conta bancária — o `__repr__` do model expõe apenas o id.
+
+Validação: 185 execuções de testes passaram, sendo 61 novas em
+`test_prestadores.py` (criação completa e mínima, CPF com máscara, limites de
+cada coluna, CPF e telefone inválidos, duplicidade pelo service e pela
+IntegrityError, campo desconhecido, id/criado_em ignorados, corpo ausente,
+401/403, listagem ordenada e paginada, página vazia, tabela vazia, filtros
+isolados e combinados, ausência de dados de pagamento na listagem e na consulta
+SQL, parâmetros inválidos, token expirado, detalhe completo, 404, UUID
+malformado, PATCH campo a campo, limpeza de valor, conflito de CPF na edição,
+PUT substituindo e reativando, `ativo: null` recusado no PATCH, e falha do
+banco respondendo 500 sem vazar detalhe). As consultas de leitura foram executadas também contra o PostgreSQL
+remoto (tabela vazia, 0 registros). Ruff e mypy não estão instalados no
+ambiente e não foram executados.
+
+---
+
+## App mobile — perfil próprio, contra-cheque e cadastro
+
+O app consome a **mesma** API do web; não existe namespace `/mobile/*`. O que
+muda é o perfil do token. Duas das quatro rotas pedidas já existiam:
+
+| Necessidade do app | Rota | Situação |
+|---|---|---|
+| Login | `POST /api/v1/users/login` | já existia, reutilizada sem alteração |
+| Listar contra-cheques | `GET /api/v1/rh/contracheques` | já existia; o colaborador vem do token |
+| Baixar o contra-cheque | `GET /api/v1/rh/contracheques/{id}/pdf` | **nova** |
+| Dados pessoais | `GET /api/v1/colaboradores/me` | **nova** |
+| Criar conta | `POST /api/v1/users/ativacao` | **nova** |
+
+### Pré-requisito: migration 004
+
+```bash
+./scripts/aplicar_migration.sh migrations/004_tipo_usuario_colaborador.sql
+```
+
+Insere `tipo_usuario (5, 'colaborador', 5)`. Sem ela, a FK `fk_tipo_usuario`
+recusaria o INSERT em `usuarios` e a ativação responde
+`500 ROLE_NOT_CONFIGURED` com mensagem explícita.
+
+**Já aplicada no banco remoto** (`INSERT 0 1`). Estado conferido depois:
+`tipo_usuario` passou a ter os cinco perfis, e `usuarios` (17 registros, todos
+`tipo_id = 1`), `conta` (21) e `conta_colaborador` (0) ficaram intactos. A
+migration é idempotente — reaplicar responde `INSERT 0 0`.
+
+O perfil `colaborador` não entra nas rotas administrativas — colaboradores,
+contratos e prestadores exigem `admin` ou `gerencia` — e
+`obter_acesso_contracheque` só trata `tipo_id = 1` como administrador.
+
+### Correção de segurança em `POST /users/register`
+
+A rota era **pública** e cravava `role = 1`, que o mapa `ROLES` traduz para
+`admin`: qualquer pessoa com a URL criava uma conta administrativa com acesso
+aos 6.967 colaboradores, contratos e prestadores. Confirmado no banco: os 17
+registros de `usuarios` são todos `tipo_id = 1`.
+
+Mudanças:
+
+* passou a exigir `@require_auth("admin")` — respostas 401/403 novas;
+* `print()` do hash da senha removido de `create_conta` (AGENTS §22).
+
+O comportamento para quem chama autenticado como admin é o mesmo; o cadastro
+do app não usa esta rota.
+
+### POST /api/v1/users/ativacao
+
+Cadastro do próprio colaborador pelo app. Rota pública, mas não é self-signup
+aberto: cria a conta apenas se os dados conferirem com `colaboradores`.
+
+```text
+Body:
+  cpf              string  obrigatório, com ou sem máscara
+  data_nascimento  string  obrigatório, YYYY-MM-DD
+  email            string  obrigatório, precisa ser o e-mail de colaboradores.email
+  password         string  obrigatório, 8 a 72 bytes
+
+Respostas:
+  201  {"success": true, "data": {"conta_id": "...", "token": "..."},
+        "message": "Conta criada com sucesso"}
+  400  INVALID_REQUEST            — corpo malformado; o motivo específico
+                                    (MISSING_FIELDS, INVALID_CPF,
+                                    INVALID_BIRTHDATE, INVALID_EMAIL,
+                                    PASSWORD_TOO_SHORT, ...) só aparece com DEBUG=true
+  409  ACCOUNT_ALREADY_EXISTS     — o colaborador já tem conta
+  422  IDENTITY_MISMATCH          — dados não conferem com o cadastro
+  500  ROLE_NOT_CONFIGURED        — migration 004 não aplicada
+  503  DATABASE_UNAVAILABLE
+```
+
+Por que os três dados, e não só CPF + nascimento: CPF e data de nascimento são
+semipúblicos. Conferido no banco, `colaboradores.cpf` e `colaboradores.email`
+são **únicos** nos 6.967 registros (0 duplicados) e todos têm os dois
+preenchidos, então exigir também o e-mail do cadastro é viável e impede que
+alguém com uma lista de CPFs ative a conta de outra pessoa e leia o
+contra-cheque dela. Três colaboradores têm e-mail sem `@` e precisarão de
+correção no cadastro antes de conseguir ativar.
+
+Decisões de segurança da rota:
+
+* **Mesma resposta para toda divergência.** CPF inexistente, nascimento
+  diferente, e-mail diferente e colaborador desligado respondem o mesmo 422,
+  com a mesma mensagem. O motivo (`CPF_NOT_FOUND`, `BIRTHDATE_MISMATCH`,
+  `EMAIL_MISMATCH`, `COLABORADOR_INACTIVE`) vai para o log e só chega ao
+  cliente com `DEBUG=true` — a rota é pública e não deve servir para descobrir
+  quais CPFs existem. O 409 só é alcançável por quem já acertou os três dados.
+* **Transação única.** `conta` + `usuarios` + `conta_colaborador` entram juntas
+  ou nenhuma entra. É a diferença em relação a `create_conta`, que faz dois
+  commits e pode deixar conta sem registro em `usuarios`.
+* **Uma conta por colaborador.** `conta_colaborador.colaborador_id` é UNIQUE; a
+  `IntegrityError` dessa corrida também é traduzida para 409.
+* **Sem escolha de perfil.** `tipo_id` é fixado em 5 pelo service; o corpo não
+  influencia o papel.
+* O e-mail gravado na conta é o do cadastro, não o texto digitado (evita
+  divergência de caixa/espaços). `login` e `nome_usuario` usam
+  `colaborador_{id}`, para não gravar CPF em campo que aparece em log.
+* A resposta devolve o token: o app não precisa chamar `/login` em seguida.
+
+**Ainda não há rate limiting.** Nada no projeto oferece isso hoje (sem
+flask-limiter; o Redis está configurado mas não é usado para esse fim). Como a
+rota é pública e tem custo de bcrypt por tentativa, vale colocar limite por IP
+no proxy ou adicionar a dependência antes de publicar o app numa loja.
+
+### GET /api/v1/colaboradores/me
+
+```text
+Autenticação: Bearer JWT, qualquer perfil, desde que a conta tenha vínculo
+              em conta_colaborador.
+
+Respostas:
+  200  {"success": true, "data": {...perfil...}, "message": "Perfil do colaborador"}
+  401  TOKEN_MISSING / TOKEN_INVALID / TOKEN_EXPIRED
+  403  ACCOUNT_NOT_LINKED  — conta sem vínculo (é o caso das contas admin)
+  404  RESOURCE_NOT_FOUND  — vínculo apontando para colaborador inexistente
+  500  INTERNAL_ERROR
+```
+
+Devolve `colaborador_id`, dados pessoais (nome, cpf, rg, data_nascimento, sexo,
+estado_civil, nacionalidade), contato (email, telefone), endereço (cep,
+logradouro, numero, complemento, bairro, cidade, estado), vínculo (cargo,
+centro_de_custo, tipo_contrato, carga_horaria_semanal, data_admissao,
+data_demissao, situacao), contato de emergência, e os derivados `idade` e
+`ativo`.
+
+**Fora da resposta, de propósito:** `salario_base`, `beneficios`, `banco`,
+`agencia`, `conta`, `tipo_conta`, `pix_chave`, `observacoes`, `cargo_id`,
+`data_ultima_avaliacao`, `data_exame_medico`, `validade_cnh` e os campos de
+auditoria. Essas colunas também **não são lidas do banco**
+(`load_only(..., raiseload=True)`), e há teste que inspeciona o SQL emitido.
+
+A identidade vem de `g.user_id` (o `sub` do token) resolvido pelo vínculo em
+`conta_colaborador`; o cliente não informa `colaborador_id`, então não há
+parâmetro para trocar e ver o perfil de outra pessoa. Query string é ignorada.
+Contas administrativas recebem 403 e continuam usando
+`GET /colaboradores/{id}`.
+
+### GET /api/v1/rh/contracheques/{id}/pdf
+
+```text
+Autenticação: Bearer JWT, qualquer perfil autenticado.
+
+Respostas:
+  200  application/pdf
+       Content-Disposition: attachment; filename="contracheque_2026-08.pdf"
+       Cache-Control: private, no-store
+  400  INVALID_QUERY            — id fora do formato UUID
+  401  token
+  403  FORBIDDEN                — contra-cheque de outro colaborador
+  404  CONTRACHEQUE_NOT_FOUND   — inexistente ou sem arquivo
+  500  INTERNAL_ERROR
+```
+
+Ativa a `get_pdf_by_id` que já existia no repository e **não tinha rota** —
+era código morto desde a TASK-020. Atende AGENTS §18/§20: a listagem continua
+devolvendo só metadados e o binário sai por esta rota, como `Response` com
+`mimetype="application/pdf"`, sem JSON e sem Base64.
+
+Dois cuidados:
+
+* **Autoriza antes de ler o BYTEA.** Primeiro busca só
+  `(colaborador_id, vigencia_mes, vigencia_ano)`, autoriza, e só então carrega
+  o arquivo. Uma tentativa negada nunca toca o PDF — há teste que confere que
+  a coluna `pdf` não aparece no SQL emitido.
+* **O nome do arquivo vem da competência**, não do
+  `metadados->>'nome_arquivo'` gravado no banco: valor vindo de dados não entra
+  em cabeçalho HTTP. Há teste com `nome_arquivo` hostil (aspas e CRLF).
+
+### Limitação: ainda não há como alimentar os contra-cheques
+
+`contra_cheques` tem **5 registros, de 1 colaborador** (de 6.967), e
+`metadados` só usa a chave `nome_arquivo`. Não existe rota de upload: a
+listagem e o download funcionam, mas a tela do app nasce vazia para quase
+todo mundo. O caminho de entrada desses PDFs precisa existir em paralelo.
+
+A tabela também não tem colunas de valor; `ContraChequeMetadadosDTO` expõe
+`valor_bruto`, `valor_liquido` e `data_envio` sempre como `null`.
+
+### Divergências do banco encontradas e não corrigidas
+
+Registradas aqui porque afetam o app, mas corrigi-las muda comportamento
+existente e precisa de decisão:
+
+* **`ROLES` não casa com `tipo_usuario`.** A tabela tem
+  (1 admin, 2 rh, 3 operacional, 4 financeiro); o mapa em
+  `core/users/service.py` traduz `{1: admin, 2: gerencia, 3: usuario}`. Um
+  usuário "rh" recebe token `gerencia` e, com isso, acesso às rotas de
+  prestadores (CPF, chave PIX, conta bancária). `financeiro` (4) vira `guest` e
+  não entra em nenhuma rota. Como todos os 17 usuários atuais são `tipo_id = 1`,
+  o efeito é latente — mas o primeiro usuário não-admin cadastrado expõe isso.
+* **`core/models/users.py` declara `conta_id` como `VARCHAR(20)`**; a coluna
+  real é `uuid`. Funciona porque o psycopg2 manda texto e o PostgreSQL faz o
+  cast, e o limite de 20 nunca é aplicado. Em um banco novo criado por
+  `create_tables.py`, a coluna sairia curta demais para um UUID (36
+  caracteres) e os INSERTs falhariam.
+* **`conta.conta_id` tem só UNIQUE, sem PRIMARY KEY**, e `conta.email` não é
+  único (hoje 0 duplicados, 6 contas sem e-mail). O login já lida com isso
+  lendo até 5 contas por e-mail.
+* **`conta.email_recup` é NOT NULL no banco** e o model diz `nullable=True`. A
+  ativação preenche o campo, então não é afetada.
+* `normalizar_cpf` existe em duas versões: `core/validadores.py` (nova, usada
+  por prestadores e pela ativação) e `modules/colaboradores/service.py`
+  (anterior, coberta por testes). Consolidar é limpeza pendente.
+
+### Validação
+
+256 execuções de testes passaram, sendo 62 novas:
+
+* `test_users_ativacao.py` (28): conta + perfil + vínculo criados na mesma
+  transação, token com perfil `colaborador`, senha em bcrypt, CPF com e sem
+  máscara, e-mail ignorando caixa/espaços, segunda ativação recusada, as
+  quatro divergências de identidade com resposta idêntica, motivo interno só
+  com DEBUG, corpo inválido campo a campo, perfil ausente (migration 004),
+  corrida no vínculo, banco indisponível, rollback sem deixar conta órfã, e
+  `/register` agora exigindo admin.
+* `test_colaboradores_me.py` (15): perfil completo e contrato de campos, idade
+  calculada, ausência de salário/dados bancários/campos internos na resposta e
+  no SQL, identidade vinda do token com query string ignorada, qualquer perfil
+  com vínculo, 403 sem vínculo e com `sub` malformado, 404 em vínculo órfão,
+  401, token expirado, falha de banco e convivência com a rota por id.
+* `test_rh_pdf.py` (16): download pelo próprio colaborador e por admin,
+  cabeçalhos, nome de arquivo vindo da competência (com `nome_arquivo`
+  hostil), 403 para contra-cheque de outro sem ler o BYTEA, conta sem vínculo,
+  conta inativa nem no próprio documento, 404 inexistente e sem arquivo, UUID
+  malformado, 401 e falha de banco.
+
+As consultas de leitura novas foram executadas também contra o PostgreSQL
+remoto. A única escrita em produção foi a migration 004 (uma linha em
+`tipo_usuario`). Ruff e mypy não estão instalados no ambiente e não foram
+executados.
+
+### Correção em `scripts/aplicar_migration.sh`
+
+O script abortava antes de conectar, com
+`.env: linha 9: $2: variável não associada`. Causa: ele fazia
+`set -a; source .env`, o que executa o arquivo como bash. `DATABASE_SALT`
+guarda um salt bcrypt no formato `$2b$12$...` e está sem aspas no `.env`, então
+o bash tentava expandir `$2`; com `set -u`, isso encerra o script. O problema
+atingia qualquer migration, não só a 004.
+
+Agora o `.env` é lido como **dados**, linha a linha, sem expansão e sem `eval`:
+a função `ler_env` devolve o valor de uma chave e remove um par de aspas das
+bordas, se houver. Efeitos colaterais resolvidos de quebra: o `.env` não
+sobrescreve mais variáveis do shell (`USER`, entre outras) e valores com `$`
+deixam de ser corrompidos. As credenciais continuam sem aparecer na saída.
+
+Validado com `bash -n` e reaplicando a 004 pelo próprio script
+(`INSERT 0 0`, idempotente).
+
+Vale considerar colocar `DATABASE_SALT` entre aspas simples no `.env`: o
+backend lê o arquivo com python-dotenv, que não expande `$2b$`, mas qualquer
+outra ferramenta que use `source` vai tropeçar no mesmo ponto.
+---
+
+## Busca de colaboradores por departamento
+
+### Onde o dado está
+
+A lotação do colaborador fica em `colaboradores.departamento`, preenchida em
+**6964 dos 6967** registros, com **135 valores distintos**. `codigo_departamento`
+acompanha nos mesmos registros (120 valores).
+
+`centro_de_custo` **não serve** para isso: a coluna está 100% nula e a tabela
+`centro_de_custo` tem 0 linhas. Continua na listagem apenas por
+compatibilidade.
+
+### O que faltava
+
+Nada no banco. Faltava na API:
+
+* o model não mapeava `departamento` — nem outras 14 colunas que existem na
+  tabela (`codigo_departamento`, `codigo_funcionario`, `codigo_empresa`,
+  `codigo_gestor`, `horario_trabalho`, `grau_instrucao`, `raca_cor`,
+  `tipo_deficiencia`, `nome_mae`, `nome_pai`, `cidade_origem`, `tipo_salario`,
+  `data_alteracao_salario`, `linkedin`). As 58 colunas agora estão mapeadas e
+  conferidas contra o banco, nome e tipo;
+* três tamanhos divergiam, declarados **menores** do que a coluna real:
+  `nome` VARCHAR(60)→(120), `cargo` (30)→(100) e `logradouro` (10)→(150).
+  Não causavam erro em leitura, mas um banco criado por `create_tables.py`
+  sairia com colunas curtas demais;
+* a rota recusava o parâmetro: `?departamento=` devolvia 400 INVALID_QUERY.
+
+### GET /api/v1/colaboradores?departamento=
+
+```text
+Autenticação: Bearer JWT, perfis "admin" ou "gerencia".
+
+Query:
+  departamento  filtro PARCIAL (ILIKE), até 100 caracteres
+  nome          combina com departamento
+  page/per_page combinam normalmente
+  cpf           NÃO combina (cpf é busca isolada) -> 400
+
+Resposta 200: cada item passou a incluir "departamento".
+```
+
+O filtro é **parcial de propósito**: boa parte dos valores gravados embute o
+número do contrato, então busca exata não serve na prática. Conferido no banco:
+
+```text
+?departamento=SEDUC        -> 2161 colaboradores (todas as variações SEDUC)
+?departamento=077/2023     ->  141 (ALEPE 077/2023)
+?departamento=alepe        ->  144 (sem diferenciar caixa)
+?departamento=INEXISTENTE  ->    0, "Nenhum colaborador encontrado"
+```
+
+### GET /api/v1/colaboradores/departamentos
+
+```text
+Autenticação: Bearer JWT, perfis "admin" ou "gerencia".
+Não aceita parâmetros de consulta (400 se enviados).
+
+200  {"success": true,
+      "data": [{"departamento": "GERAL", "total": 992}, ...],
+      "message": "Registros encontrados"}
+```
+
+Existe porque são 135 valores: sem essa rota o cliente não tem como montar o
+filtro. Ordenada da maior para a menor contagem; valores nulos e vazios ficam
+fora. A soma das contagens dá 6964, igual ao total preenchido.
+
+`GET /colaboradores/me` também passou a devolver `departamento` (é dado de
+vínculo). Acréscimo de campo, sem quebra para o app.
+
+### Limitações do dado — importantes para quem vai usar
+
+* **`departamento` não é departamento no sentido de RH.** É mais perto de
+  posto/contrato: `ALEPE 077/2023`, `PREF SINOP 057/2025`,
+  `PCR SAUDE CHASQUIL 4801.4024/2024`.
+* **`GERAL` tem 992 pessoas** — é valor coletivo, não lotação real.
+* **`codigo_departamento` não é chave e não deve ser usado para agrupar.**
+  5 códigos apontam para nomes diferentes:
+
+```text
+cod='2'   -> "Centro de Custo" | "TRIBUNAL DE CONTAS"   (cabeçalho vazou para o dado)
+cod='8'   -> "IMA 202/2025" | "SEDUC"
+cod='66'  -> "PCR SECT DA MULHER 2201.4002/2024" | "UPE ICB 012/2024 - MANUT.PRED"
+cod='95'  -> "SEDUC CARUARU - CT 060/2025 BOMBEIROS" | "SEMAS PE"
+cod='999' -> 15 nomes ("SDS-SIODIS SERTAO PETROLINA 064/2026" ... "064/2041")
+```
+
+* Os nomes estão consistentes quanto a caixa e espaço (135 distintos = 135
+  normalizados), mas há grafias próximas que podem ser a mesma coisa:
+  `SEDUC MEREDEIRAS PE - PETROLINA` e
+  `SEDUC MERENDEIRAS PE SERTÃO - ARARIPINA`.
+* 3 colaboradores sem departamento: não aparecem em nenhum filtro.
+
+### Buscar colaboradores por CONTRATO ainda não é possível
+
+O de-para `temp_files/depara_departamento_contrato.csv` (154 linhas) liga
+departamento a contrato, mas as colunas de decisão
+(`CONTRATO_CONFIRMADO_numero`, `ORGAO_CONFIRMADO`) estão **vazias** e os
+maiores departamentos caíram em `REVISAR (N contratos do mesmo orgao)`.
+Enquanto esse de-para não for resolvido por uma pessoa, só a busca por
+departamento (texto) funciona.
+
+O passo seguinte, quando for a hora, é uma tabela de departamentos de verdade
+(`departamento_id`, nome canônico, `contrato_id`) com os colaboradores
+apontando para ela — aí `GERAL` e os nomes com número de contrato viram dado
+estruturado.
+
+### Validação
+
+356 execuções de testes passaram, sendo 20 novas em `test_colaboradores.py`
+(departamento na listagem, filtro exato e parcial, busca pelo número do
+contrato, indiferença a caixa, filtro pegando várias lotações, departamento
+sem ninguém, colaborador sem departamento fora dos filtros, combinação com
+nome e com paginação, valor vazio não filtrando, acima do limite, repetido,
+conflito com cpf, parâmetro desconhecido ainda recusado, lista de
+departamentos ordenada, lista vazia, lista sem parâmetros, perfil exigido,
+convivência com a rota por id, e ausência de colunas sensíveis no SQL).
+
+As consultas foram executadas também contra o PostgreSQL remoto, somente
+leitura. Nada foi gravado e nenhuma migration foi aplicada nesta etapa.
+
+## De-para `departamento` → contrato (preparação da revisão humana)
+
+Não existe chave entre colaborador e contrato no banco. A cadeia prevista no
+schema é `colaboradores → alocacoes → postos_trabalho → contratos`, e as três
+tabelas do meio estão vazias (`cargos` também, e ela é NOT NULL em
+`postos_trabalho`). O único vínculo de fato hoje é `colaboradores.departamento`,
+texto livre digitado à mão, preenchido em 6.964 de 6.967 registros.
+
+`scripts/gerar_depara_departamento.py` prepara a decisão que falta: para cada
+departamento do banco, identifica o contrato quando o texto permite e, quando
+não permite, lista os candidatos com o nome de referência, para alguém da
+operação escolher.
+
+```bash
+python scripts/gerar_depara_departamento.py
+# -> temp_files/depara_departamento_contrato_v2.csv
+```
+
+Lê o banco (a verdade atual), `temp_files/CARGA_INICIAL_contratos_retrato.json`
+(93 contratos, 67 órgãos), o de-para anterior — cujas 74 sugestões foram
+conferidas uma a uma contra o retrato e todas apontam para contrato existente —
+e `contrato_analit.csv` do sistema de origem, que dá o nome legível de cada
+contrato. Não escreve no banco.
+
+Estado de cada linha, na coluna `status`:
+
+| status | dep. | colab. | o que exige |
+|---|---|---|---|
+| `RESOLVIDO` | 60 | 2.480 (36%) | conferir por amostragem |
+| `CONFERIR` | 5 | 165 (2%) | um contrato achado, com sinal contraditório |
+| `ESCOLHER` | 39 | 2.368 (34%) | escolher entre as opções listadas |
+| `SEM_CANDIDATO` | 31 | 1.951 (28%) | só quem conhece a operação resolve |
+
+Confirmar as 44 linhas de `ESCOLHER` e `CONFERIR` leva a cobertura de 36% para
+72%. A coluna `CONTRATO_numero` é onde se grava a resposta; `origem` diz de
+onde veio cada sugestão, para a revisão poder desconfiar do que convém.
+
+Decisões de implementação que não são óbvias:
+
+- **Peso por raridade do token.** Contar palavras em comum fazia
+  `UPE ENFERMAGEM 003/2024` casar com a Faculdade de Ciências Médicas, porque a
+  expansão de `UPE` rendia dois tokens comuns (UNIVERSIDADE, PERNAMBUCO) contra
+  o único que importa (ENFERMAGEM, presente em um órgão só). Pesar pela raridade
+  resolve, e `PESO_MINIMO` descarta a evidência que é só palavra genérica —
+  `SEDUC` sozinho casa com os 14 órgãos que têm EDUCAÇÃO no nome, e oferecer 26
+  contratos não é oferecer uma escolha.
+- **UF citada no texto.** Estreita os candidatos (resolve
+  `MINISTERIO PUBLICO DE PE`, que empatava entre Paraíba e Pernambuco) e, quando
+  contradiz o órgão achado, rebaixa a linha para `CONFERIR` — foi o que pegou
+  `SEDUC SP 010/2023`, que resolvia para uma prefeitura de Pernambuco só porque
+  o número 010/2023 é único no retrato.
+- **Rótulo por (número, contratante).** `010/2024` é da JUCEPE e também do
+  DER/PE; indexar o nome de referência só pelo número mostrava, na lista de
+  escolha, o contrato do outro órgão.
+- **Conferência de headcount só na sobra.** Mais gente do que o contrato prevê
+  indica casamento errado (`062/2024` prevê 2 e recebeu 7). Faltar gente não
+  indica nada enquanto o de-para está incompleto: `088/2025` prevê 1.212 e só 42
+  chegaram porque as outras estão em `SEDUC CARUARU`, que ainda espera decisão.
+- **Números de contrato em seis formatos**, cada um vindo de um caso real:
+  `077/2023`, `0187/25` (ano de dois dígitos), `4801.4024/2024` (Prefeitura do
+  Recife), `1401.40162024` (sem a barra), `642025` (sem separador — são 200
+  pessoas em `ALECE 642025`) e `A42/2024` (letra colada no número).
+
+O de-para resolve **colaborador → contrato**, não **colaborador → posto de
+trabalho**. Para popular `postos_trabalho`/`alocacoes` ainda falta semear
+`cargos` (as 234 funções do retrato servem) e decidir como ligar o posto físico
+ao item contratado (`itens_contrato`), o que hoje não tem coluna.
+
+## Contratos — rotas de leitura e as regras de negócio
+
+As regras do sistema de gestão integrada (`modules/contratos/regras.py`, 27
+regras, migrations 003/005/006) passaram a ser servidas pela API.
+
+```text
+GET /api/v1/contratos                        lista paginada e filtrada
+GET /api/v1/contratos/divergencias           painel: o que exige ação
+GET /api/v1/contratos/faturamento            totais e quebras
+GET /api/v1/contratos/{id}                   contrato + resumo + itens
+GET /api/v1/contratos/{id}/divergencias      as regras desse contrato
+```
+
+Autenticação: Bearer JWT, perfis **`admin` e `gerencia`**, em todas elas e
+também no `POST /api/v1/contratos`. Contrato expõe valor de faturamento e
+composição de postos, então `usuario` e `colaborador` recebem 403.
+
+> **O POST era público.** Não tinha decorator nem `before_request`: qualquer
+> pessoa com a URL cadastrava contrato. Passou a exigir `admin`/`gerencia`,
+> inclusive no caminho legado `/contratos/contrato`. Seis testes cobrem isso
+> (sem token, token adulterado, `colaborador`, `usuario`, `gerencia` criando,
+> e o caminho legado), todos verificando que o service **não é chamado** quando
+> a requisição é recusada.
+
+### O que é calculado e o que é gravado
+
+Nada do que estas rotas devolvem como **situação**, **valor**, **postos**,
+**funcionários** ou **divergência** está gravado em coluna. Tudo sai do dado
+atual a cada leitura. Corrigido o cadastro, a divergência desaparece sozinha —
+não há flag para limpar nem rotina para rodar.
+
+O valor do contrato é a soma de `itens_contrato`, salvo quando
+`valor_global_mensal` está preenchido (3 dos 93 contratos). A vigência atual vem
+do último termo aditivo, não de `data_inicio`/`data_fim`, que são a vigência
+original.
+
+### A duplicação deliberada, e o que a controla
+
+O mesmo cálculo existe **duas vezes**: em Python (`regras.py`) e em SQL (as
+views e `repository.situacao_sql`). Não é descuido. Filtrar por situação e
+paginar por valor exigem que o banco conheça a regra; trazer 93 contratos para
+descobrir a situação de 20 anularia a paginação.
+
+O que impede as duas de divergirem é `test_contratos_rotas.py`, classe
+`InvariantesTest`, que compara as implementações **contrato por contrato** sobre
+os dados reais:
+
+| invariante | comparação |
+|---|---|
+| valor | `vw_contratos_valores.valor_mensal` == `regras.mensal()` |
+| postos/funcionários | view == `regras.totais()` |
+| situação | `situacao_sql()` == `regras.situacao_de()` |
+| vigência | view == `regras.periodo_atual()` |
+| dias a vencer | `dias_a_vencer_sql()` == `regras.dias_a_vencer()` |
+
+Esses testes exigem PostgreSQL com a carga aplicada e são **pulados** se o banco
+não responder, para a suíte continuar rodando offline. Rodando contra os 93
+contratos reais, as quatro comparações fecham.
+
+### Decisões de implementação
+
+- **Parâmetro desconhecido é recusado com 400**, não ignorado. Um filtro com
+  nome errado devolveria a lista inteira como se tivesse sido aplicado.
+- **Dinheiro sai como texto com dois decimais** (`"42036074.66"`). Float não
+  representa centavo. Os dois decimais são necessários porque itens do tipo
+  HORA geram escala 4 (`horas_mes` × `valor_unitario`, ambos com 2 casas) — são
+  3 contratos, e sem a normalização o mesmo valor apareceria como
+  `147649.92` na listagem e `147649.9200` no faturamento.
+- **`%` e `_` digitados em `numero` valem como texto**, com escape no `ilike`:
+  sem isso, buscar `%` devolveria todos os contratos.
+- **Ordenação sempre com desempate por `contrato_id`**, senão a paginação
+  repete e perde linhas quando há empate de valor ou de vencimento.
+- **`OPCOES_REGRAS`** no repository lista o eager loading de tudo o que as
+  regras percorrem. As regras caminham pelo objeto já fora da sessão; faltando
+  um relacionamento, o acesso falha alto (`DetachedInstanceError`) em vez de
+  emitir query silenciosa. Há teste que percorre os 93 contratos para garantir.
+- **O painel calcula todos os contratos e pagina em memória.** O nível da
+  divergência não existe no banco para ser filtrado em SQL. São 93 contratos
+  hoje; se crescer, o caminho é materializar a contagem por contrato, não
+  paginar e mentir no total. Está escrito no docstring de
+  `repository.listar_para_regras`.
+- **`regras.situacao_de()`** foi extraída de `regras.situacao()` para que a
+  listagem calcule a situação a partir das views sem carregar os termos de
+  todos os contratos. Uma regra, dois chamadores.
+
+### Alinhamento de models com a migration 005
+
+A 005 alargou colunas que os models ainda declaravam no tamanho antigo:
+
+| | model antes | banco | agora |
+|---|---|---|---|
+`contratos.numero_contrato` | `String(20)` | `VARCHAR(60)` | `String(60)` |
+`contratos.observacao_vigencia` | `String(80)` | `TEXT` | `Text` |
+`chk_contrato_situacao_manual` | sem `ENCERRADO` | com | derivado de `SITUACOES_MANUAIS` |
+
+O alinhamento é preventivo, não corretivo: o maior `numero_contrato` carregado
+tem 14 caracteres, então o limite de 20 não recusava nada — o formato da
+Prefeitura do Recife (`4801.4024/2024`, 10 contratos na base) ainda cabia. O que
+o desalinhamento causava era o model e a validação do service divergirem do
+banco, e um número mais longo ser recusado pela API embora a coluna o aceite.
+
+O CHECK do model repetia a lista de situações à mão e ficou sem `ENCERRADO`;
+passou a ser montado a partir de `SITUACOES_MANUAIS`, junto com
+`service.STATUS_PERMITIDOS` e `service.SITUACOES_PERMITIDAS`. Esse era o
+desalinhamento com consequência real: a API recusava `situacao_manual:
+"ENCERRADO"` que o banco aceita, e não havia como registrar rescisão.
+
+### Uma data só por resposta
+
+`dias_para_vencer` **não** vem de `vw_contratos_vigencia.dias_para_vencer`, que
+a view calcula com o `CURRENT_DATE` do servidor PostgreSQL. Este banco está em
+`Etc/UTC` e a aplicação em UTC-3:
+
+```text
+app:   date.today() = 2026-11-30
+banco: CURRENT_DATE = 2026-11-30   now() = 21:09 UTC   TZ = Etc/UTC
+```
+
+Coincidem agora, mas **das 21h às 23h59 locais o banco já está no dia
+seguinte**. Nessa janela, a mesma linha sairia com `situacao` apurada num dia e
+`dias_para_vencer` noutro: um contrato vencendo hoje como `VIGENTE` com −1 dia,
+e `vencendo_em=0` não o encontraria. Há dois contratos terminando exatamente
+hoje na base — eram esses que iriam sumir do filtro à noite.
+
+`repository.dias_a_vencer_sql(dia)` calcula `vigencia_fim - :dia` com o dia
+ligado como parâmetro, e a mesma expressão serve o SELECT, o filtro
+`vencendo_em` e a ordenação por vencimento. Efeitos:
+
+- a resposta inteira usa **uma** data e o fuso do banco deixa de importar;
+- `dia` passa a ser honrado por tudo. Antes era meio-falso: a situação o
+  respeitava, os dias não — e por isso o teste de janela de vencimento não
+  testava o que dizia. Agora há `test_dias_para_vencer_bate_com_regras`
+  (SQL == `regras.dias_a_vencer()` nos 93 contratos),
+  `test_a_data_recebida_e_realmente_usada` (mover o dia em 10 move todos os
+  prazos em 10) e `test_ordenacao_por_vencimento_usa_a_mesma_data`.
+
+A view segue intacta: a coluna continua lá para quem consultar SQL direto.
+
+### Latência medida (banco remoto)
+
+```text
+GET /contratos                 ~800 ms   (2 idas: contagem + página)
+GET /contratos/faturamento    ~1100 ms   (4 agregações)
+GET /contratos/{id}           ~2000 ms   (~7 idas: 1 + 5 selectinload + conferidos)
+GET /contratos/divergencias   ~3000 ms   (93 contratos, mesmas ~7 idas)
+```
+
+Dominado pelo RTT até o PostgreSQL remoto, não por custo de CPU nem por volume.
+Melhorias conhecidas e **não** feitas, para não misturar otimização com a
+entrega das rotas:
+
+- trocar a contagem separada da listagem por `count(*) OVER ()`: metade das
+  idas no endpoint mais chamado;
+- buscar os avisos conferidos junto do contrato no detalhe (2 idas de ~7);
+- `painel_divergencias` com `nivel=ERRO` devolve `contratos_com_divergencia`
+  querendo dizer "com ERRO" — nome ambíguo; mexer nisso altera o contrato da
+  resposta, melhor fazer junto com o que o frontend for consumir.
+
+### Testes
+
+64 novos em `test_contratos_rotas.py` e 6 em `test_contratos.py` — **426 no
+total**, em três grupos: HTTP com service substituído (autenticação, perfil,
+400/404/405/500, envelope, rota estática ganhando da variável), validação de
+filtros com repository substituído, e os invariantes contra o banco real.
+
+## Colaboradores por contrato (migration 007)
+
+```text
+GET /api/v1/contratos/{id}/colaboradores
+```
+
+Autenticação: Bearer JWT, `admin` ou `gerencia`. Não devolve CPF, salário,
+benefícios nem dados bancários — é uma lista de quem trabalha onde.
+
+### O vínculo não é o real, e a API diz isso
+
+A cadeia prevista no schema é `colaboradores → alocacoes → postos_trabalho →
+contratos`, e as três do meio estão vazias (`cargos` também, e ela é NOT NULL em
+`postos_trabalho`). Enquanto isso não existir, o vínculo vem de
+`departamento_contrato`: o de-para do texto livre `colaboradores.departamento`,
+derivado por script e **ainda não conferido por pessoa**.
+
+Por isso toda resposta carrega dois blocos junto dos dados:
+
+```json
+{
+  "data": [...],
+  "pagination": {"page": 1, "per_page": 20, "total": 209, "pages": 11},
+  "contrato": {"numero_contrato": "057/2025", "orgao_nome": "...", "uf": "MT"},
+  "mapeamento": {
+    "via": "departamento_contrato",
+    "departamentos": [
+      {"departamento": "PREF SINOP 057/2025", "confirmado": false,
+       "origem": "número no texto", "conferido_por": null},
+      {"departamento": "FERISTA SINOP", "confirmado": false, "...": "..."}
+    ],
+    "confirmado": false,
+    "aviso": "Vínculo derivado do texto do departamento por script, ainda não conferido por pessoa. Pode incluir ou omitir colaboradores."
+  },
+  "cobertura": {
+    "colaboradores_com_departamento": 6964,
+    "colaboradores_mapeados": 2480,
+    "colaboradores_em_mapeamento_confirmado": 0,
+    "percentual_mapeado": 35.6
+  }
+}
+```
+
+`mapeamento` diz **quais** textos de departamento produziram aquela lista;
+`cobertura` diz **quanto do todo** o de-para alcança. Sem os dois, 36% de
+mapeamento circularia como efetivo completo e alguém decidiria errado. Não
+apresente a lista sem eles.
+
+`confirmado` só é `true` quando **todos** os departamentos do contrato foram
+conferidos: um contrato com 4 departamentos e 3 conferidos ainda pode estar
+perdendo gente.
+
+Contrato sem nenhum departamento mapeado devolve **200 com lista vazia** e o
+aviso correspondente — não 404, porque o contrato existe; o que falta é o
+mapeamento.
+
+### A tabela
+
+```sql
+departamento_contrato
+    departamento   VARCHAR(100) PRIMARY KEY   -- texto EXATO do cadastro
+    contrato_id    UUID NOT NULL -> contratos
+    confirmado     BOOLEAN NOT NULL DEFAULT FALSE
+    origem         VARCHAR(60)                -- de onde veio a sugestão
+    conferido_por  VARCHAR(120)
+    conferido_em   TIMESTAMPTZ
+    observacao     TEXT
+```
+
+Decisões que importam:
+
+- **A chave é o texto exato, erro de digitação inclusive.** `ALECE 642025`
+  (200 pessoas) é a chave, não `ALECE 64/2025`. Se o RH corrigir o cadastro, a
+  linha deixa de casar e essas pessoas voltam a aparecer como não mapeadas — é
+  o comportamento desejado, porque o de-para passou a estar errado.
+- **`CHECK (confirmado IS FALSE OR conferido_por IS NOT NULL)`.** Confirmação
+  sem autor não serve para auditoria. Coerência, não completude: a linha não
+  confirmada entra sem exigir nada. Verificado: o banco recusa
+  `confirmado = TRUE` sem autor com `IntegrityError`.
+- **Vários departamentos por contrato, um contrato por departamento.** O
+  057/2025 tem 4 (lotação principal, administração, ferista, jovem aprendiz) e
+  soma 209 pessoas. A PK garante o lado único; há teste que confere, porque um
+  departamento em dois contratos contaria a mesma pessoa duas vezes.
+
+### Carregar o de-para
+
+```bash
+python scripts/carregar_depara_departamento.py --dry-run
+python scripts/carregar_depara_departamento.py
+python scripts/carregar_depara_departamento.py --conferido-por "nome@shalon"
+```
+
+Lê `temp_files/depara_departamento_contrato_v2.csv`. Entram as linhas
+`RESOLVIDO` (como `confirmado = FALSE`) e as que tiverem `CONTRATO_numero`
+preenchido (como `confirmado = TRUE`, exigindo `--conferido-por`). `CONFERIR`,
+`ESCOLHER` e `SEM_CANDIDATO` não entram.
+
+- **Resolve o contrato por (órgão, número)**, nunca por número só: 8 números
+  se repetem entre os 93 contratos. Número ambíguo sem órgão que desempate é
+  recusado, não adivinhado — por isso a planilha tem `ORGAO_CONFIRMADO`, que só
+  precisa ser preenchida nesse caso (hoje afeta uma linha pendente,
+  `SEDUC SP 022/2024 LOTE9`).
+- **Recusa em vez de fingir.** Aborta, sem gravar, quando: o cabeçalho não tem
+  as colunas esperadas (dizendo qual separador detectou e quais colunas leu);
+  `--conferido-por` foi passado mas nenhuma linha tem `CONTRATO_numero`
+  preenchido; ou há linhas preenchidas sem `--conferido-por`.
+- **Aceita `,` e `;` como separador.** O Excel em português salva CSV com `;`.
+- **Nunca rebaixa linha confirmada.** O `ON CONFLICT ... WHERE confirmado IS
+  FALSE` protege o que uma pessoa conferiu: rodar o script de novo não
+  sobrescreve o contrato escolhido nem apaga o `conferido_por`. Verificado em
+  teste manual contra o banco.
+- **Idempotente** e em uma transação; relata a cobertura medida dentro dela,
+  para o número ser o que o banco vai ter e não o que a planilha prometia.
+
+Estado da carga inicial:
+
+```text
+Linhas gravadas:        60
+Contratos alcançados:   52 de 93
+Colaboradores cobertos: 2480 de 6964 (36%)
+   dos quais confirmados por pessoa: 0
+```
+
+Os outros 64% esperam a revisão das 44 linhas `ESCOLHER`/`CONFERIR` da
+planilha. Confirmá-las leva a cobertura para ~72%.
+
+### O silêncio que custou uma revisão
+
+A primeira versão do carregador **relatava sucesso sem carregar a revisão**.
+Rodado com `--conferido-por` sobre uma planilha cuja `CONTRATO_numero` estava
+vazia, ele recarregava as 60 sugestões automáticas, imprimia
+`Linhas gravadas: 60` e dava commit. Quem revisou e salvou noutro arquivo via
+mensagem de sucesso e banco inalterado — aconteceu de verdade.
+
+O mesmo valia para planilha salva pelo Excel em português: lida com `,` quando
+o arquivo usa `;`, nenhuma coluna era encontrada e **todas** as linhas eram
+puladas em silêncio.
+
+Agora o script recusa os dois casos, e `test_depara_carga.py` (16 testes) trava
+isso: leitura com os dois separadores, cabeçalho incompleto, planilha vazia,
+desempate por órgão, número repetido sem órgão, contrato inexistente, e os
+status que não entram sem decisão humana.
+
+## Contratos — rotas de escrita (Fase 1)
+
+O módulo era somente leitura: dava para ver as 135 divergências dos 93
+contratos e não dava para resolver nenhuma. Estas 18 rotas fecham esse ciclo —
+o módulo passou de 6 para **28 rotas**.
+
+```text
+PATCH  /api/v1/contratos/{id}                            editar + 2 efeitos
+POST   /api/v1/contratos/{id}/termos                     termo (prorroga)
+PATCH  /api/v1/contratos/{id}/termos/{termo_id}
+POST   /api/v1/contratos/{id}/itens                      incluir função
+PATCH  /api/v1/contratos/{id}/itens/{item_id}
+DELETE /api/v1/contratos/{id}/itens/{item_id}
+POST   /api/v1/contratos/{id}/contatos                   gestor/fiscal
+PATCH  /api/v1/contratos/{id}/contatos/{contato_id}
+POST   /api/v1/contratos/{id}/repactuacoes
+PATCH  /api/v1/contratos/{id}/repactuacoes/{id}
+POST   /api/v1/contratos/{id}/eventos                    linha do tempo
+GET    /api/v1/contratos/{id}/avisos-conferidos
+POST   /api/v1/contratos/{id}/avisos-conferidos
+DELETE /api/v1/contratos/{id}/avisos-conferidos/{id}
+PATCH  /api/v1/contratos/{id}/notas/{nota_id}
+GET    /api/v1/contratos/referencias
+POST   /api/v1/contratos/referencias/{tipo}
+PATCH  /api/v1/contratos/referencias/{tipo}/{id}
+```
+
+Perfis `admin` e `gerencia`. **A identidade de quem grava vem do token**
+(`g.user_id`), nunca do corpo — há teste que envia `usuario` no JSON e confere
+que o valor usado é o do token. Guardamos o `conta_id`, não nome nem e-mail:
+é estável e não duplica dado pessoal em coluna de texto.
+
+Status: **201** cria, **200** altera, **204** exclui.
+
+### Os dois efeitos colaterais do PATCH
+
+Iguais aos do sistema de origem, e os dois na **mesma transação** da alteração:
+
+1. **`limite_vigencia` vazio é calculado pela lei** — início + prazo − 1 dia. O
+   formulário de lá diz "deixe em branco para o sistema calcular ao salvar".
+   Sem isso o contrato nasceria com o ERRO "limite de vigência não informado"
+   que a própria lei já responde. O cálculo usa a lei e a data que vão **valer
+   depois** da edição, não as atuais: trocar a lei e limpar o limite na mesma
+   chamada calcula pelo prazo da lei nova.
+2. **Alteração de prazo ou situação vira evento** (`limite_vigencia`,
+   `situacao_manual`, `data_inicio`, `data_fim`). Um contrato cujo limite mudou
+   sem registro de quem mudou não é auditável. Campo que não mudou de fato não
+   gera evento.
+
+`orgao_id` e `cliente_id` **não são editáveis**: trocar o órgão muda a chave
+natural (órgão + número) e o cliente faturado — é outro contrato, não uma
+edição deste.
+
+### Validações traduzidas dos `Form.clean()` da origem
+
+- **Item POSTO × HORA são exclusivos.** POSTO exige `postos` > 0, assume
+  `funcionarios = postos` quando omitido, e zera `horas_mes`; HORA exige
+  `horas_mes` e zera `postos`/`funcionarios`. Não é cosmético: o CHECK
+  `chk_item_por_tipo` da 005 recusa o INSERT incoerente.
+- **Função é obrigatória** e resolvida **pelo nome**, como `lei` já era no POST
+  do contrato. Nome que não existe é recusado com a orientação de cadastrar em
+  `/referencias/funcoes` — criar na hora encheria a lista de grafias erradas, e
+  padronizar grafia foi exatamente o trabalho da carga inicial.
+- **Repactuação é única por contrato e ano.** Checada antes (para a mensagem
+  ser útil) **e** tratada no `IntegrityError`: duas requisições no mesmo ano
+  passam a checagem e o UNIQUE do banco é a última palavra.
+- **Nomes de listas de referência vão para MAIÚSCULAS.**
+- **Campo não aceito é recusado com 400**, não ignorado, em todo corpo.
+
+### Aviso conferido: a regra que impede lixo
+
+O texto enviado tem de ser um AVISO que as regras produzem **agora** (422 se
+não for), e **ERRO nunca se dá por conferido** (422). Aceitar qualquer texto
+deixaria registro órfão na tabela e o aviso real continuaria na tela — a
+identidade é o texto justamente para que, mudando o dado, o conferido deixe de
+casar. Conferir duas vezes não é erro: devolve o existente.
+
+### Registro filho é sempre buscado por (contrato, id)
+
+`_filho()` no repository nunca busca só pelo id. Verificado contra o banco: a
+nota 108, que é do contrato 025/2023, acessada pela URL do 077/2023 devolve
+**404** — trocar o número na URL não dá acesso a registro de outro contrato.
+
+### Notas da carga sem a referência à planilha
+
+`regras.sem_referencia_a_planilha()` tira o prefixo `"Linha 256: "` das notas
+antes de mostrá-las. A planilha foi só a montagem, e citá-la não ajuda quem vai
+corrigir — decisão do sistema de origem (`texto_da_nota`). **7 das 18 notas**
+tinham o prefixo. O texto inteiro continua gravado no banco.
+
+### Termos aditivos (migrations 008 e 009)
+
+```text
+POST  /api/v1/contratos/{id}/termos
+PATCH /api/v1/contratos/{id}/termos/{termo_id}
+```
+
+**A vigência do contrato se move sozinha.** É a diferença de projeto em relação
+ao sistema de origem, que copia as datas do termo para colunas do contrato
+(`periodo_inicio`/`periodo_fim`). Aqui essas colunas não existem: a vigência
+atual é DERIVADA do termo com maior `vigencia_fim`
+(`regras.periodo_atual`/`vw_contratos_vigencia`). Gravar o termo **é** o efeito
+— não há o que copiar, e por isso não há como as duas versões discordarem.
+
+Verificado contra o banco: ao gravar um termo 2030-01-01 – 2031-12-31, o
+`resumo` do contrato passou a devolver esse período sem nenhuma escrita em
+`contratos`.
+
+O que ainda precisa de escrita no contrato é o **limite de vigência da
+prorrogação excepcional**: ela autoriza passar do teto da lei, então o teto
+gravado acompanha. **Só alarga, nunca encurta.** Verificado: limite foi de
+2028-10-10 para 2033-12-31, com o evento
+
+```text
+Termo registrado: ADITIVO — PRORROGACAO_EXCEPCIONAL.
+Vigência passa a 01/01/2032 – 31/12/2033. Limite de vigência passa a 31/12/2033.
+```
+
+Isso resolve o aviso *"limite maior que o prazo da lei: registrar o termo que a
+autorizou"* — e **só na faixa excepcional**: passar do máximo que a lei permite
+continua ERRO mesmo com o termo registrado, porque aí é dado errado, não falta
+de registro. Há teste para as duas situações.
+
+`sequencia` é atribuída automaticamente (próxima do contrato) quando omitida.
+Período sobreposto ao de outro termo devolve **409** com mensagem útil — a
+tradução de `excl_termo_periodo` pelo nome da restrição na mensagem do
+PostgreSQL, que é o que distingue sobreposição de sequência repetida.
+
+### Migration 009 — termo sem período
+
+A 003 modelou `termos_aditivos` como **histórico de períodos**: vigência
+obrigatória em toda linha e `excl_termo_periodo` proibindo sobreposição. Isso
+descreve bem uma prorrogação, e os 78 termos da carga são todos prorrogação.
+
+O sistema de origem modela outra coisa: o termo é um **documento** (aditivo ou
+apostilamento) com um objeto, e o período novo é **opcional** — só a prorrogação
+o preenche. Com o período obrigatório, registrar um aditivo de REPACTUAÇÃO,
+ACRÉSCIMO ou SUPRESSÃO é impossível: ele não tem período novo, e repetir o
+atual é recusado pelo EXCLUDE por sobreposição.
+
+A 009 faz três coisas:
+
+1. `vigencia_inicio`/`vigencia_fim` passam a aceitar nulo, **juntos** (CHECK:
+   meio período não diz nada).
+2. O EXCLUDE passa a ser **parcial** (`WHERE vigencia_fim IS NOT NULL`), senão
+   dois termos sem período colidiriam entre si.
+3. `vw_contratos_vigencia` ignora os termos sem período. **Sem isso a view
+   quebraria:** `ORDER BY vigencia_fim DESC` no PostgreSQL coloca NULL
+   primeiro, e um aditivo de repactuação viraria o período vigente do contrato.
+
+`regras.periodo_atual` já filtrava `vigencia_fim is not None` — o lado Python
+estava pronto; era o SQL que não.
+
+O dry-run conferiu os cinco comportamentos dentro da transação: termo sem
+período aceito, dois deles sem colidir, 0 contratos sem vigência na view, as 78
+vigências vindas de termo preservadas, e meio período recusado.
+
+Aplicada e conferida: período nulo permitido, EXCLUDE parcial, 93 contratos com
+vigência (0 sem), 78 vindas de termo, faturamento intacto em R$ 42.036.074,66.
+
+`InvariantesTest.test_termo_sem_periodo_nao_rouba_a_vigencia` grava um aditivo
+de repactuação **numa transação que desfaz** e confere que a view e
+`regras.periodo_atual` continuam escolhendo o termo de prorrogação. É a
+proteção contra a corrupção silenciosa que a 009 evita: sem ela, o contrato
+apareceria sem vigência.
+
+### Migration 008 — `tipo` e `objeto` do termo
+
+O integrado modela duas dimensões independentes e a 003/005 as havia fundido:
+
+```text
+tipo   = ADITIVO | APOSTILAMENTO                 (que instrumento é)
+objeto = PRORROGACAO | PRORROGACAO_EXCEPCIONAL | REPACTUACAO | REAJUSTE
+         | ACRESCIMO | SUPRESSAO | RETIFICACAO | OUTRO        (para que serve)
+```
+
+Fundidas, "termo de apostilamento cujo objeto é prorrogação" é inexpressável.
+Pior: a tabela **já tinha** uma coluna `objeto` (texto livre da 003) que colide
+de nome com o `objeto` do integrado — quem lesse os dois trocaria um pelo
+outro. Ela está 100% nula e não é lida por código nenhum, então o nome foi
+reaproveitado para o significado certo, sem perder dado.
+
+A conversão dos 78 termos é determinística (todos têm `tipo = 'PRORROGACAO'`,
+inferidos pela carga) e a migration **aborta** se aparecer qualquer outro
+valor, em vez de virar `OUTRO` em silêncio. O dry-run pegou um erro de ordem:
+o CHECK antigo precisa cair **antes** do UPDATE, senão ele recusa `'ADITIVO'`.
+
+### Testes
+
+**128 novos** em `test_contratos_escrita.py` (590 no total), sem banco: as
+validações, os efeitos colaterais do contrato e do termo, as regras do aviso
+conferido, e o contrato HTTP (401/403 em **todas** as 16 rotas de escrita
+conferindo que o service não é chamado, 400/404/409/422/500, 200/201/204,
+envelope).
+
+A gravação em si foi exercida contra o PostgreSQL real num contrato de teste
+(028/2023), com restauração do estado ao final: itens criados e excluídos,
+contato, repactuação, evento, aviso conferido e desfeito, função de referência,
+os dois efeitos do PATCH, termo de prorrogação movendo a vigência, prorrogação
+excepcional alargando o limite, período sobreposto dando 409, e a recusa de
+conferir ERRO no 025/2023.

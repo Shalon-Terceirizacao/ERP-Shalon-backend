@@ -5,3 +5,13 @@ __pycache__/
 ven/
 /__pycache__/
 
+# Material de apoio: planilhas com dado pessoal, o sistema de origem e os
+# de-para. Nada disso vai para o repositório.
+/temp_files/
+
+# Só a saída dos testes é ignorada; os testes em si são versionados.
+test_output.log
+
+# Logs NÃO são versionados: registram CPF, chave de API e caminho de
+# requisição. Ver AGENTS.md §22. O diretório é criado pela aplicação.
+logs/
