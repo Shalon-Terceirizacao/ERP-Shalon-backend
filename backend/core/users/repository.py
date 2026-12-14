@@ -15,6 +15,7 @@ from core.models.colaboradores import Colaborador
 from core.models.conta_colaborador import ContaColaborador
 from core.models.tipo_usuario import TipoUsuario
 
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from core.logger import LoggerInfos
@@ -267,6 +268,102 @@ def criar_conta_de_colaborador(
     except Exception:
         database.rollback()
         logger.error("Ativação: falha ao criar conta de colaborador.", exc_info=True)
+        raise
+    finally:
+        database.close()
+
+
+# === Criação administrativa de conta (scripts/criar_usuario.py) =============
+#
+# Caminho usado pelo script de linha de comando, não pela API. Existe separado
+# de `create_conta` por dois motivos: aquela função dá dois commits e pode
+# deixar conta sem registro em `usuarios`, e devolve {"error": ...} em vez de
+# levantar, o que num script vira sucesso silencioso.
+
+
+def limites_de_texto() -> dict[str, int]:
+    """Tamanho máximo das colunas de texto de `conta` e `usuarios`.
+
+    Lido do banco, não fixado no código: os models divergem do schema real
+    (declaram `Text` onde o banco tem `varchar(30)`), então um limite escrito à
+    mão aqui envelheceria junto com eles.
+    """
+    database = SessionLocal()
+    try:
+        linhas = database.execute(text("""
+            SELECT table_name, column_name, character_maximum_length
+            FROM information_schema.columns
+            WHERE table_schema = 'public'
+              AND table_name IN ('conta', 'usuarios')
+              AND character_maximum_length IS NOT NULL
+        """)).all()
+        return {f"{tabela}.{coluna}": tamanho for tabela, coluna, tamanho in linhas}
+    finally:
+        database.close()
+
+
+def listar_perfis() -> list[dict]:
+    """Perfis de `tipo_usuario`, em ordem de tipo_id."""
+    database = SessionLocal()
+    try:
+        return [
+            {"tipo_id": p.tipo_id, "nome_tipo": p.nome_tipo, "nivel": p.nivel}
+            for p in database.query(TipoUsuario).order_by(TipoUsuario.tipo_id).all()
+        ]
+    finally:
+        database.close()
+
+
+def contas_com_email(email: str) -> list[dict]:
+    """Contas já existentes com este e-mail, comparando sem caixa.
+
+    `conta.email` NÃO tem índice único no banco (só as chaves primárias têm),
+    então duplicata é possível e precisa ser conferida antes do INSERT. Duas
+    contas com o mesmo e-mail tornam o login ambíguo — o service escolhe a
+    primeira que casar a senha e registra um aviso.
+    """
+    database = SessionLocal()
+    try:
+        linhas = database.execute(
+            text("SELECT conta_id, login FROM conta WHERE lower(email) = lower(:email)"),
+            {"email": email},
+        ).all()
+        return [{"conta_id": str(conta_id), "login": login} for conta_id, login in linhas]
+    finally:
+        database.close()
+
+
+def criar_conta_administrativa(
+    login: str, email: str, email_recup: str, senha_hash: str, tipo_id: int,
+) -> str:
+    """Cria conta e perfil em UMA transação; devolve o conta_id.
+
+    Mesmo desenho de `criar_conta_de_colaborador`: `flush()` para obter o
+    conta_id sem encerrar a transação, e um único `commit()` no fim. Se o
+    INSERT em `usuarios` falhar, a conta não fica para trás.
+    """
+    database = SessionLocal()
+    try:
+        conta = Conta(
+            login=login,
+            email=email,
+            email_recup=email_recup,
+            password=senha_hash,
+            ativo=True,
+        )
+        database.add(conta)
+        database.flush()
+
+        database.add(Users(
+            nome_usuario=login,
+            tipo_id=tipo_id,
+            conta_id=str(conta.conta_id),
+        ))
+        database.commit()
+        return str(conta.conta_id)
+    except Exception:
+        database.rollback()
+        logger.error("Criação administrativa: falha ao criar conta.", exc_info=True)
         raise
     finally:
         database.close()
