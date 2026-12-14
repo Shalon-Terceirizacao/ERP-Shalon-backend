@@ -56,9 +56,19 @@ def connection_timeout(seconds: int) -> dict:
 
 DB_TIMEOUT_SECONDS = _timeout_seconds()
 
+# Tamanho do pool POR PROCESSO. O gunicorn roda 3 workers de 4 threads
+# (gunicorn_config.py), então cada worker atende no máximo 4 requisições ao
+# mesmo tempo e não precisa de mais que 4 conexões; o overflow cobre o pico.
+#
+#     (4 + 2) x 3 workers = 18 conexões
+#
+# O banco tem max_connections = 100. A configuração anterior (15 + 10 de
+# overflow padrão) pedia 25 por worker — 75 só desta API, e 150 quando eram 6
+# workers, acima do teto. Mexeu em `threads` ou `workers`? Refaça a conta.
 engine = create_engine(
     DATABASE_URL,
-    pool_size=15,
+    pool_size=4,
+    max_overflow=2,
     pool_pre_ping=True,  # bool, não inteiro
     echo=False,
     connect_args=connection_timeout(DB_TIMEOUT_SECONDS),

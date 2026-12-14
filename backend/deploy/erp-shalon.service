@@ -1,0 +1,57 @@
+# Serviço systemd da API do ERP Shalon.
+#
+# INSTALAÇÃO
+#   sudo cp deploy/erp-shalon.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now erp-shalon
+#
+# AJUSTE ANTES DE USAR EM OUTRA MÁQUINA
+#   User, WorkingDirectory, EnvironmentFile e ExecStart trazem o caminho desta
+#   máquina. No servidor, troque pelos de lá — o caminho do gunicorn é o do
+#   venv (ven/bin/gunicorn), não o do sistema.
+#
+# LOGS
+#   journalctl -u erp-shalon -f
+#   O gunicorn escreve acesso e erro na saída padrão (accesslog/errorlog = "-"
+#   em gunicorn_config.py) e o systemd recolhe tudo no journal. O arquivo
+#   logs/app.log continua sendo escrito pela aplicação, e não é versionado.
+
+[Unit]
+Description=ERP Shalon API (Flask + Gunicorn)
+Documentation=https://github.com/Shalon-Terceirizacao/ERP-Shalon-backend
+# O banco é remoto: só sobe depois que a rede está realmente de pé.
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=ti-shalon
+Group=ti-shalon
+WorkingDirectory=/home/ti-shalon/Documentos/ERP-Shalon-backend/backend
+
+# As credenciais vêm do .env, lido pelo systemd. Não há segredo nesta unit.
+EnvironmentFile=/home/ti-shalon/Documentos/ERP-Shalon-backend/backend/.env
+
+# Chama o gunicorn do venv direto: não precisa de shell nem de `activate`.
+ExecStart=/home/ti-shalon/Documentos/ERP-Shalon-backend/backend/ven/bin/gunicorn \
+          --config gunicorn_config.py app:app
+
+# HUP recarrega os workers sem derrubar a porta (deploy sem downtime).
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+# Dá tempo das requisições em andamento terminarem (timeout do gunicorn = 120s).
+TimeoutStopSec=130
+
+Restart=always
+RestartSec=5
+
+# Endurecimento: a API não precisa de nada fora do próprio diretório.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+# ...exceto escrever o próprio log.
+ReadWritePaths=/home/ti-shalon/Documentos/ERP-Shalon-backend/backend/logs
+
+[Install]
+WantedBy=multi-user.target
