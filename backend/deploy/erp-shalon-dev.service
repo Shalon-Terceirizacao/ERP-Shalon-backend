@@ -1,0 +1,82 @@
+# Serviço systemd da API do ERP Shalon — DESENVOLVIMENTO.
+#
+# Par deste arquivo: deploy/erp-shalon-prod.service (servidor).
+# A diferença entre os dois é só caminho, usuário e política de restart — a
+# configuração do gunicorn é a mesma (gunicorn_config.py), de propósito: dev com
+# menos workers que prod esconderia problema de concorrência justamente onde ele
+# aparece.
+#
+# INSTALAÇÃO (na máquina de desenvolvimento)
+#   sudo cp deploy/erp-shalon-dev.service /etc/systemd/system/erp-shalon.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now erp-shalon
+#
+#   O destino é `erp-shalon.service` (sem o `-dev`): o serviço se chama
+#   `erp-shalon` nas duas máquinas, então o mesmo `systemctl status erp-shalon`
+#   vale aqui e lá.
+#
+# DEPOIS DE MEXER NO CÓDIGO
+#   sudo systemctl reload erp-shalon    # recarrega os workers, não derruba a porta
+#   Esta unit NÃO usa --reload do gunicorn: o reload automático não funciona bem
+#   com gthread e mascararia erro de import até a primeira requisição.
+#
+# LOGS
+#   journalctl -u erp-shalon -f
+#
+# CONEXÕES COM O BANCO
+#   (pool_size 4 + overflow 2) x 3 workers = 18 conexões deste processo.
+#   Se dev e prod apontarem para o MESMO banco ao mesmo tempo, some as duas.
+#   O banco tem max_connections = 100.
+
+[Unit]
+Description=ERP Shalon API (Flask + Gunicorn) - desenvolvimento
+Documentation=https://github.com/Shalon-Terceirizacao/ERP-Shalon-backend
+# O banco é remoto: só sobe depois que a rede está realmente de pé.
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=ti-shalon
+Group=ti-shalon
+WorkingDirectory=/home/ti-shalon/Documentos/ERP-Shalon-backend/backend
+
+# Garante que o log chegue ao journal na hora, sem ficar preso em buffer.
+Environment=PYTHONUNBUFFERED=1
+
+# As credenciais vêm do .env, lido pelo systemd. Não há segredo nesta unit.
+EnvironmentFile=/home/ti-shalon/Documentos/ERP-Shalon-backend/backend/.env
+
+# `logs/` é ignorado pelo git, então não existe num clone novo — e o
+# ReadWritePaths lá embaixo exige que o caminho EXISTA, senão o systemd falha ao
+# montar o sandbox e o serviço morre com status 226 antes de chamar o gunicorn.
+# O `+` faz estes comandos rodarem fora do sandbox, que é o único jeito de criar
+# o diretório sob um ProtectHome=read-only.
+ExecStartPre=+/bin/mkdir -p /home/ti-shalon/Documentos/ERP-Shalon-backend/backend/logs
+ExecStartPre=+/bin/chown ti-shalon:ti-shalon /home/ti-shalon/Documentos/ERP-Shalon-backend/backend/logs
+
+# Chama o gunicorn do venv direto: não precisa de shell nem de `activate`.
+# Aqui a pasta do venv se chama `ven`; no servidor é `venv`.
+ExecStart=/home/ti-shalon/Documentos/ERP-Shalon-backend/backend/ven/bin/gunicorn \
+          --config gunicorn_config.py app:app
+
+# HUP recarrega os workers sem derrubar a porta.
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=130
+
+# Em dev, `on-failure`: um `systemctl stop` ou um erro de configuração não fica
+# em laço de restart enquanto você está mexendo no código.
+Restart=on-failure
+RestartSec=5
+
+# Endurecimento: a API não precisa de nada fora do próprio diretório.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+# ...exceto escrever o próprio log.
+ReadWritePaths=/home/ti-shalon/Documentos/ERP-Shalon-backend/backend/logs
+
+[Install]
+WantedBy=multi-user.target

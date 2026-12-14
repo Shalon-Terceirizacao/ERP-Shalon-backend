@@ -1,0 +1,84 @@
+# Serviço systemd da API do ERP Shalon — PRODUÇÃO.
+#
+# Par deste arquivo: deploy/erp-shalon-dev.service (máquina de desenvolvimento).
+# A diferença entre os dois é só caminho, usuário e política de restart — a
+# configuração do gunicorn é a mesma (gunicorn_config.py), de propósito: dev com
+# menos workers que prod esconderia problema de concorrência justamente onde ele
+# aparece.
+#
+# INSTALAÇÃO (no servidor, como root)
+#   cp deploy/erp-shalon-prod.service /etc/systemd/system/erp-shalon.service
+#   systemctl daemon-reload
+#   systemctl enable --now erp-shalon
+#
+#   O destino é `erp-shalon.service` (sem o `-prod`): o serviço continua se
+#   chamando `erp-shalon`, então `systemctl status erp-shalon` segue valendo.
+#
+# LOGS
+#   journalctl -u erp-shalon -f
+#   O gunicorn escreve acesso e erro na saída padrão (accesslog/errorlog = "-")
+#   e o systemd recolhe tudo no journal. O arquivo logs/app.log continua sendo
+#   escrito pela aplicação, e não é versionado.
+#
+# CONEXÕES COM O BANCO
+#   (pool_size 4 + overflow 2) x 3 workers = 18 conexões deste processo.
+#   Se prod e dev apontarem para o MESMO banco ao mesmo tempo, some as duas.
+#   O banco tem max_connections = 100.
+
+[Unit]
+Description=ERP Shalon API (Flask + Gunicorn) - producao
+Documentation=https://github.com/Shalon-Terceirizacao/ERP-Shalon-backend
+# O banco é remoto: só sobe depois que a rede está realmente de pé.
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+
+# TODO: migrar para um usuário de serviço dedicado. Rodando como root, um bug na
+# API vira acesso root à máquina, e o endurecimento abaixo perde boa parte do
+# efeito. Para trocar: criar o usuário, dar posse do diretório e do venv a ele,
+# e ajustar User/Group aqui.
+User=root
+Group=root
+
+WorkingDirectory=/root/projetos/backend/backend
+
+# Garante que o log chegue ao journal na hora, sem ficar preso em buffer.
+Environment=PYTHONUNBUFFERED=1
+
+# As credenciais vêm do .env, lido pelo systemd. Não há segredo nesta unit.
+EnvironmentFile=/root/projetos/backend/backend/.env
+
+# `logs/` é ignorado pelo git, então não existe num clone novo — e o
+# ReadWritePaths lá embaixo exige que o caminho EXISTA, senão o systemd falha ao
+# montar o sandbox e o serviço morre com status 226 antes de chamar o gunicorn.
+# O `+` faz este comando rodar fora do sandbox, que é o único jeito de criar o
+# diretório sob um ProtectHome=read-only.
+ExecStartPre=+/bin/mkdir -p /root/projetos/backend/backend/logs
+
+# Chama o gunicorn do venv direto: não precisa de shell nem de `activate`.
+# Confira o nome da pasta do venv antes de subir — errar isso dá status 203.
+ExecStart=/root/projetos/backend/backend/venv/bin/gunicorn \
+          --config gunicorn_config.py app:app
+
+# HUP recarrega os workers sem derrubar a porta (deploy sem downtime).
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+# Dá tempo das requisições em andamento terminarem (timeout do gunicorn = 120s).
+TimeoutStopSec=130
+
+# Em produção a API tem que voltar sozinha, inclusive depois de uma saída limpa.
+Restart=always
+RestartSec=5
+
+# Endurecimento: a API não precisa de nada fora do próprio diretório.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+# ...exceto escrever o próprio log.
+ReadWritePaths=/root/projetos/backend/backend/logs
+
+[Install]
+WantedBy=multi-user.target
